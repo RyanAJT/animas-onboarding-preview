@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animas onboarding (preview)</title>
+<meta name="claude:search" content="A clickable preview of a redesigned sign-up and setup flow for an automated trading app on Hyperliquid. A visitor steps through what they need, an access code, connecting a wallet, a balance check and approval, on phone or desktop. Dark purple screens with a lime accent and a step progress bar; a wallet onboarding wizard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#0E0A18;--panel:#1B1530;--line:#2F2747;--ink:#F3F0E8;--body:#BDB5D0;--lime:#E2EC52;--green:#5BD69A;--amber:#F5B14C;--red:#FF9A9A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:15px/1.45 Inter,Arial,sans-serif}
+main{max-width:430px;margin:0 auto;padding:20px 22px 40px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+h1{font:700 26px/1.15 'Space Grotesk',Arial,sans-serif;color:var(--ink);margin:0}
+p{margin:0}
+a{color:var(--lime)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font:700 20px 'Space Grotesk',Arial,sans-serif;color:var(--ink);letter-spacing:.04em}.logo b{color:var(--lime)}
+.small{font-size:12px}.ink{color:var(--ink)}.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.bar{height:6px;border-radius:3px;background:var(--line)}.bar i{display:block;height:6px;border-radius:3px;background:var(--lime)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.note{background:#2A2312;border:1px solid #5C4A1A;border-radius:14px;padding:12px 14px;color:#F3E3C0;font-size:13px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--bg);font:700 13px/26px 'Space Grotesk',Arial,sans-serif;text-align:center}
+.n.off{background:var(--line);color:var(--ink)}.n.done{background:var(--green)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:15px;font:700 16px Inter,Arial,sans-serif;cursor:pointer;background:var(--lime);color:var(--bg)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;padding:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--ink);font:600 15px Inter,Arial,sans-serif;cursor:pointer}
+.opt span{display:block;font-weight:400;font-size:12px;color:var(--body)}
+label{font-size:13px;font-weight:600;color:var(--ink)}
+input[type=text],input[type=email]{width:100%;font:16px Inter,Arial,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+input.good{border:2px solid var(--green)}
+.big{font:700 40px 'Space Grotesk',Arial,sans-serif;color:var(--ink)}
+.meter{position:relative;height:10px;border-radius:5px;background:var(--line)}.meter i{display:block;height:10px;border-radius:5px}.meter s{position:absolute;left:20%;top:-4px;width:2px;height:18px;background:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preview{background:var(--lime);color:var(--bg);text-align:center;font-size:12px;font-weight:600;padding:6px}
+.spacer{flex:1}
+section{display:contents}[hidden]{display:none!important}
+@media (min-width:900px){
+body{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,520px);justify-content:center;gap:48px;padding:48px 32px}
+.preview{grid-column:1/-1;border-radius:999px}
+aside{display:flex!important;flex-direction:column;gap:18px;padding-top:24px}
+main{max-width:none;margin:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px}
+main .card{background:var(--bg)}
+.spacer{flex:0;min-height:8px}
+}
+aside{display:none}
+aside .step{display:flex;gap:12px;align-items:center;color:var(--body)}
+aside .step.on{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="preview">Preview of the fixed onboarding · no real sign-up or trading happens here</div>
+<aside aria-label="Setup progress">
+<div class="logo"><b>ANI</b>MAS</div>
+<h1 style="font-size:32px">Trade on Hyperliquid on autopilot</h1>
+<p>Four steps, about 5 minutes. Your money never leaves your account.</p>
+<div class="step" data-for="signup unlocked"><span class="n off">1</span>Account and access</div>
+<div class="step" data-for="ready wallet"><span class="n off">2</span>Connect your wallet</div>
+<div class="step" data-for="funds"><span class="n off">3</span>Add 10+ USDC</div>
+<div class="step" data-for="approve live error"><span class="n off">4</span>Approve and go live</div>
+</aside>
+<main>
+<div class="top"><div class="logo"><b>ANI</b>MAS</div><span class="small" id="stepLabel"></span></div>
+<div class="bar" id="progress"><i></i></div>
+
+<!-- 1. Before you start -->
+<section data-screen="start" data-step="" data-pct="0">
+<p class="small" style="color:var(--lime);font-weight:600;letter-spacing:.12em">5 MINUTES · BEFORE YOU SIGN UP</p>
+<h1>What you need to start</h1>
+<p>Have these ready and setup takes one go.</p>
+<div class="card">
+<div class="row"><span class="n">1</span><div><p class="ink"><b>MetaMask or Rabby wallet</b></p><p class="small">Free app. Hyperliquid email login won’t connect.</p></div></div>
+<div class="row"><span class="n">2</span><div><p class="ink"><b>USDC, not USDT</b></p><p class="small">Animas trades with USDC only.</p></div></div>
+<div class="row"><span class="n">3</span><div><p class="ink"><b>On the Arbitrum One network</b></p><p class="small">Pick “Arbitrum” when you withdraw from your exchange.</p></div></div>
+<div class="row"><span class="n">4</span><div><p class="ink"><b>A little ETH on Arbitrum</b></p><p class="small">About US$1, to pay the deposit fee.</p></div></div>
+<div class="row"><span class="n">5</span><div><p class="ink"><b>10+ USDC deposited in Hyperliquid</b></p><p class="small">50+ recommended so no trades get skipped.</p></div></div>
+</div>
+<p class="note">Only have USDT on TRC20? Swap it to USDC on Arbitrum first. TRC20 won’t arrive on Hyperliquid.</p>
+<div class="spacer"></div>
+<a class="btn" href="#signup">I’m ready, sign me up</a>
+</section>
+
+<!-- 2. Signup with one code box -->
+<section data-screen="signup" data-step="Step 1 of 4 · Access" data-pct="25" hidden>
+<h1>Create your account</h1>
+<label for="email">Email</label>
+<input id="email" type="email" autocomplete="email" placeholder="you@email.com">
+<label for="code">Access code</label>
+<input id="code" type="text" autocapitalize="characters" placeholder="Telegram, CMC or promo code">
+<p class="small" id="codeMsg">Telegram invite, CoinMarketCap or promo code: they all go here.</p>
+<div class="spacer"></div>
+<button class="btn" id="signupBtn" disabled>Send me a sign-in code</button>
+<a class="btn ghost" href="https://t.me/projektanimas_bot?text=%2Fgetcode" target="_blank" rel="noopener">No code? Get one free on Telegram</a>
+<p class="small" style="text-align:center">Sign-in codes stay valid for 15 minutes.</p>
+</section>
+
+<!-- 3. Unlocked + next steps -->
+<section data-screen="unlocked" data-step="" data-pct="25" hidden>
+<h1>You’re in. Free access unlocked.</h1>
+<p>Three steps left. About 5 minutes.</p>
+<div class="card">
+<div class="row"><span class="n done">✓</span><p class="ink">Account and access</p></div>
+<div class="row"><span class="n">2</span><p class="ink">Connect your wallet <span class="small" style="color:var(--lime)">· Next</span></p></div>
+<div class="row"><span class="n off">3</span><p class="ink">Add 10+ USDC</p></div>
+<div class="row"><span class="n off">4</span><p class="ink">Approve and go live</p></div>
+</div>
+<div class="spacer"></div>
+<a class="btn" href="#ready">Connect Hyperliquid</a>
+</section>
+
+<!-- 4. New to Hyperliquid? -->
+<section data-screen="ready" data-step="Step 2 of 4 · Wallet" data-pct="50" hidden>
+<h1>Do you already use Hyperliquid with MetaMask?</h1>
+<a class="opt" href="#wallet" style="border:2px solid var(--lime)">Yes, I’m ready<span>Connect my wallet now</span></a>
+<div class="card">
+<p class="ink"><b>No, set me up</b> <span class="small">· we’ll save your spot</span></p>
+<div class="row"><span class="n off">1</span><p class="small"><b class="ink">Install MetaMask</b> from <a href="https://metamask.io" target="_blank" rel="noopener">metamask.io</a>. Write your recovery phrase on paper.</p></div>
+<div class="row"><span class="n off">2</span><p class="small"><b class="ink">Get USDC on Arbitrum.</b> On your exchange, withdraw USDC with network “Arbitrum One”.</p></div>
+<div class="row"><span class="n off">3</span><p class="small"><b class="ink">Deposit on Hyperliquid.</b> Open <a href="https://app.hyperliquid.xyz" target="_blank" rel="noopener">app.hyperliquid.xyz</a>, connect MetaMask (not email), tap Deposit.</p></div>
+<div class="row"><span class="n off">4</span><p class="small"><b class="ink">Come back here.</b> We’ll pick up where you left off.</p></div>
+</div>
+</section>
+
+<!-- 5. Connect wallet -->
+<section data-screen="wallet" data-step="Step 2 of 4 · Wallet" data-pct="50" hidden>
+<h1>Connect your wallet</h1>
+<p>Use the wallet that owns your Hyperliquid account. We only read its address.</p>
+<div id="injected"></div>
+<a class="opt" id="mmLink" href="#">Open in MetaMask app<span>Best on phone · opens this page inside MetaMask</span></a>
+<a class="opt" id="rabbyLink" href="https://rabby.io" target="_blank" rel="noopener">Get Rabby<span>Also works on phone</span></a>
+<div class="card">
+<label for="addr">Or paste your Hyperliquid address</label>
+<input id="addr" type="text" placeholder="0x…" spellcheck="false">
+<p class="small bad" id="addrMsg" hidden>That doesn’t look like a wallet address (0x + 40 characters).</p>
+<button class="btn ghost" id="addrBtn">Check this address</button>
+</div>
+<p class="note">Signed up to Hyperliquid with email? That wallet can’t connect yet. <a href="#ready" style="color:var(--amber)">Set up MetaMask instead</a></p>
+</section>
+
+<!-- 6. Balance check (live Hyperliquid data) -->
+<section data-screen="funds" data-step="Step 3 of 4 · Funds" data-pct="75" hidden>
+<p class="small ok" id="who"></p>
+<h1>Your trading balance</h1>
+<div class="card">
+<p><span class="big" id="bal">…</span> <b>USDC on Hyperliquid</b></p>
+<div class="meter"><i id="meter"></i><s></s></div>
+<p class="small" style="display:flex;justify-content:space-between"><span>Minimum 10</span><span>Recommended 50</span></p>
+<p class="small" id="balMsg">Checking Hyperliquid…</p>
+</div>
+<p class="small ink"><b>Adding more?</b> USDC · Arbitrum One · <span class="bad">not TRC20</span> · <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Open Hyperliquid to deposit ↗</a></p>
+<button class="btn ghost" id="recheck">Check again</button>
+<button class="btn ghost" id="demoBal" hidden>Preview with an example balance (11.80 USDC)</button>
+<div class="spacer"></div>
+<a class="btn" id="fundsNext" href="#approve" hidden>Continue</a>
+</section>
+
+<!-- 7. Approve, with the MetaMask warning explained first -->
+<section data-screen="approve" data-step="Step 4 of 4 · Go live" data-pct="100" hidden>
+<h1>Let Animas trade for you</h1>
+<div class="grid2">
+<div class="card" style="background:#16301F;border:0"><b class="small ok">CAN</b><p class="small ink">Open and close trades</p><p class="small ink">Charge 0.1% per trade</p></div>
+<div class="card" style="background:#2A1416;border:0"><b class="small bad">CAN NEVER</b><p class="small ink">Withdraw your money</p><p class="small ink">Move funds out</p></div>
+</div>
+<div class="note"><b>Heads up: MetaMask may say “High-risk”.</b><br>That’s expected. Your trading wallet is brand new, so MetaMask hasn’t seen it before. Check the request says animas.azmth.ai and “ApproveAgent”.</div>
+<label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" id="risk"> I understand trading can lose some or all of my money.</label>
+<div class="spacer"></div>
+<button class="btn" id="approveBtn" disabled>Approve in MetaMask (2 taps)</button>
+<a class="small" href="#error" style="text-align:center;color:var(--body)">Preview: what users see if activation fails</a>
+</section>
+
+<!-- 8. Live -->
+<section data-screen="live" data-step="" data-pct="100" hidden>
+<h1>You’re live.</h1>
+<p>Animas is now watching the market for you. Your first trade can take a few hours: it only enters when a setup appears.</p>
+<div class="card"><p class="small">Pause anytime from the dashboard. Your money stays in your account.</p></div>
+<div class="spacer"></div>
+<a class="btn" href="#start">Start the preview again</a>
+</section>
+
+<!-- 9. Honest error -->
+<section data-screen="error" data-step="" data-pct="100" hidden>
+<h1>Almost there. Our server hit a problem.</h1>
+<p>This one’s on us, not you. Everything you did is saved.</p>
+<div class="card"><p class="ok">✓ Wallet connected</p><p class="ok">✓ USDC ready</p><p class="ok">✓ Trading wallet approved</p><p class="ok">✓ 0.1% fee approved</p></div>
+<p class="small">No trades were placed and your USDC hasn’t moved. We’ve been alerted and will message you on Telegram when it’s fixed.</p>
+<div class="spacer"></div>
+<a class="btn" href="#live">Try again</a>
+<a class="btn ghost" href="https://t.me/suiyu_animas" target="_blank" rel="noopener">Message support</a>
+</section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ADDR = /^0x[0-9a-fA-F]{40}$/;
+let address = sessionStorage.getItem('animas_addr') || '';
+
+// Routing: one screen per hash. Progress is kept in sessionStorage so a reload doesn't lose it.
+function show() {
+  const name = location.hash.slice(1) || sessionStorage.getItem('animas_screen') || 'start';
+  const el = document.querySelector(`[data-screen="${name}"]`) || document.querySelector('[data-screen="start"]');
+  document.querySelectorAll('[data-screen]').forEach((s) => (s.hidden = s !== el));
+  $('stepLabel').textContent = el.dataset.step;
+  $('progress').firstElementChild.style.width = el.dataset.pct + '%';
+  sessionStorage.setItem('animas_screen', el.dataset.screen);
+  const order = ['start', 'signup', 'unlocked', 'ready', 'wallet', 'funds', 'approve', 'live', 'error'];
+  document.querySelectorAll('aside .step').forEach((st) => {
+    const mine = st.dataset.for.split(' ');
+    const here = mine.includes(el.dataset.screen);
+    const past = order.indexOf(el.dataset.screen) > Math.max(...mine.map((m) => order.indexOf(m)));
+    st.classList.toggle('on', here);
+    st.firstElementChild.className = 'n' + (here ? '' : past ? ' done' : ' off');
+  });
+  if (el.dataset.screen === 'funds') checkBalance();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', show);
+
+// Fix: a code from the link (?promo= or ?code=) is shown in the box, not hidden.
+const fromLink = new URLSearchParams(location.search);
+const linkCode = fromLink.get('promo') || fromLink.get('code');
+if (linkCode) { $('code').value = linkCode.toUpperCase(); }
+function codeState() {
+  const c = $('code').value.trim();
+  $('code').classList.toggle('good', c.length >= 4);
+  $('codeMsg').className = 'small' + (c.length >= 4 ? ' ok' : '');
+  $('codeMsg').textContent = c.length >= 4 ? `Code applied: ${c}` : 'Telegram invite, CoinMarketCap or promo code: they all go here.';
+  $('signupBtn').disabled = !($('email').checkValidity() && $('email').value && c.length >= 4);
+}
+['code', 'email'].forEach((id) => $(id).addEventListener('input', codeState));
+codeState();
+$('signupBtn').onclick = () => (location.hash = 'unlocked'); // ponytail: preview skips the email code; the real app sends one
+
+// Fix: detect browser wallets (EIP-6963) and offer phone deep links instead of a dead end.
+const wallets = [];
+addEventListener('eip6963:announceProvider', (e) => {
+  if (wallets.some((w) => w.info.uuid === e.detail.info.uuid)) return;
+  wallets.push(e.detail);
+  const b = document.createElement('button');
+  b.className = 'opt';
+  b.innerHTML = `${e.detail.info.name}<span>Detected in this browser · connect</span>`;
+  b.onclick = async () => {
+    const [acc] = await e.detail.provider.request({ method: 'eth_requestAccounts' });
+    useAddress(acc);
+  };
+  $('injected').appendChild(b);
+});
+dispatchEvent(new Event('eip6963:requestProvider'));
+$('mmLink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '#wallet';
+
+$('addrBtn').onclick = () => {
+  const a = $('addr').value.trim();
+  $('addrMsg').hidden = ADDR.test(a);
+  if (ADDR.test(a)) useAddress(a);
+};
+function useAddress(a) {
+  address = a;
+  sessionStorage.setItem('animas_addr', a);
+  location.hash = 'funds';
+}
+
+// Fix: check the balance BEFORE asking for any signature. Reads Hyperliquid's public API.
+function balanceStatus(usdc) {
+  if (usdc >= 50) return { level: 'ok', text: 'You’re all set.' };
+  if (usdc >= 10) return { level: 'warn', text: 'You can start. Under 50 USDC, some trades are too small for Hyperliquid and get skipped.' };
+  return { level: 'bad', text: `You need ${(10 - usdc).toFixed(2)} more USDC to start (minimum 10). Deposit USDC on Arbitrum, then check again.` };
+}
+async function hl(type) {
+  const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, user: address }) });
+  if (!r.ok) throw new Error('Hyperliquid ' + r.status);
+  return r.json();
+}
+async function checkBalance() {
+  if (!ADDR.test(address)) { location.hash = 'wallet'; return; }
+  $('who').textContent = '✓ Wallet ' + address.slice(0, 6) + '…' + address.slice(-4);
+  $('balMsg').textContent = 'Checking Hyperliquid…';
+  try {
+    const [perp, spot] = await Promise.all([hl('clearinghouseState'), hl('spotClearinghouseState')]);
+    const spotUsdc = Number((spot.balances || []).find((b) => b.coin === 'USDC')?.total || 0);
+    // ponytail: perps + spot USDC, which matches Unified accounts; Standard-mode accounts may need perps only
+    const usdc = Number(perp.marginSummary?.accountValue || 0) + spotUsdc;
+    render(usdc);
+  } catch (err) {
+    $('balMsg').textContent = 'Couldn’t reach Hyperliquid. Check your connection and tap Check again.';
+    $('balMsg').className = 'small bad';
+    $('demoBal').hidden = false;
+  }
+}
+function render(usdc) {
+    const s = balanceStatus(usdc);
+    const color = { ok: 'var(--green)', warn: 'var(--amber)', bad: 'var(--red)' }[s.level];
+    $('bal').textContent = usdc.toFixed(2);
+    $('meter').style.cssText = `width:${Math.min(usdc / 50, 1) * 100}%;background:${color}`;
+    $('balMsg').textContent = s.text;
+    $('balMsg').className = 'small ' + s.level;
+    $('fundsNext').hidden = s.level === 'bad';
+    $('fundsNext').textContent = `Continue with ${usdc.toFixed(2)} USDC`;
+}
+$('recheck').onclick = checkBalance;
+$('demoBal').onclick = () => render(11.8);
+
+$('risk').onchange = () => ($('approveBtn').disabled = !$('risk').checked);
+$('approveBtn').onclick = () => (location.hash = 'live'); // ponytail: preview doesn't sign; the real app sends ApproveAgent + ApproveBuilderFee here
+
+show();
+</script>
+</body>
+</html>

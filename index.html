@@ -141,6 +141,9 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
 /* notes, lists, numbers */
 .note{border-radius:14px;padding:12px 14px;font-size:13.5px;background:rgba(245,177,76,.08);border:1px solid rgba(245,177,76,.35);color:#F7E3BE}
 .note b{color:var(--amber)}
+.usdc{display:inline-block;padding:1px 8px;border-radius:99px;background:rgba(222,236,27,.14);border:1px solid rgba(222,236,27,.55);color:var(--lime);font:700 .92em var(--mono);letter-spacing:.04em;box-shadow:0 0 12px rgba(222,236,27,.18)}
+.warnpill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:rgba(255,77,94,.14);border:1px solid rgba(255,77,94,.6);color:#FF8A96;font-weight:700;font-size:.95em;box-shadow:0 0 12px rgba(255,77,94,.18)}
+.lede a,.note a,p.small a,a.small{display:inline-block;padding:10px 2px;margin:-10px -2px}
 .list{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .li{display:flex;gap:12px;align-items:flex-start}
 .li p{padding-top:2px}
@@ -246,7 +249,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
   .guide{position:fixed;right:clamp(24px,4vw,64px);bottom:clamp(24px,6vh,64px);z-index:5;margin:0;max-width:360px;animation:rise .8s var(--ease) both}
   .bubble{font-size:21px}
 }
-@media (max-width:359px){input::placeholder{font-size:14px}.yn .opt{font-size:14px;min-height:86px}.h .e{font-size:26px}}
+@media (max-width:359px){input::placeholder{font-size:14px}.btn{font-size:12px;letter-spacing:.03em;padding-left:14px;padding-right:14px}.yn .opt{font-size:14px;min-height:86px}.h .e{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -332,11 +335,11 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
       <span class="eyebrow">New wallet · part 2 of 2</span>
       <h1 class="h"><span class="e">Add USDC to</span><span class="k"><img src="assets/hyperliquid.png" alt="Hyperliquid"></span></h1>
       <div class="list">
-        <div class="li"><span class="num">1</span><p class="small"><b class="ink">On your exchange, withdraw USDC</b> (not USDT) to your wallet address. Network: <b class="ink">Arbitrum One</b>. TRC20 won’t arrive.</p></div>
-        <div class="li"><span class="num">2</span><p class="small"><b class="ink">Also send about US$1 of ETH</b> on Arbitrum. It pays the deposit fee.</p></div>
-        <div class="li"><span class="num">3</span><p class="small"><b class="ink">Open Hyperliquid, tap Connect, pick your wallet</b> (not “Log in with email”), then tap Deposit.</p></div>
-        <div class="li"><span class="num">4</span><p class="small"><b class="ink">Deposit at least 10 USDC.</b> 50+ works best.</p></div>
+        <div class="li"><span class="num">1</span><p class="small"><b class="ink">Withdraw <span class="usdc">USDC</span> from your exchange</b> on <b class="ink">Arbitrum One</b>.</p></div>
+        <div class="li"><span class="num">2</span><p class="small"><b class="ink">Open Hyperliquid → Connect your wallet → Deposit.</b> <span class="warnpill">✕ Not “Log in with email”</span></p></div>
+        <div class="li"><span class="num">3</span><p class="small"><b class="ink">Deposit 10+ <span class="usdc">USDC</span></b> (we recommend $100 so Animas can follow the strategy properly).</p></div>
       </div>
+      <p class="small" style="color:var(--dim)">Wallet asks for a gas fee? Add a little ETH on Arbitrum.</p>
       <a class="btn ghost" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Open <img class="hl" src="assets/hyperliquid.png" alt="Hyperliquid"> ↗</a>
       <label class="check"><input type="checkbox" class="gate"> I’ve deposited USDC on Hyperliquid with my wallet.</label>
       <a class="btn" href="#wallet" aria-disabled="true">Next: connect my wallet <span class="arr">↗</span></a>
@@ -368,7 +371,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
         <div class="label" style="display:flex;justify-content:space-between"><span>Min 10</span><span>Recommended 50</span></div>
         <p class="small scan" id="balMsg" style="margin-top:12px"><span class="spinner"></span>Checking Hyperliquid…</p>
       </div>
-      <p class="note">Need USDC? Withdraw <b>USDC (not USDT)</b> from your exchange on <b>Arbitrum One</b>, plus about US$1 of ETH on Arbitrum for the deposit fee. TRC20 won’t arrive on Hyperliquid.</p>
+      <p class="note">Need more? Withdraw <span class="usdc">USDC</span> on <b>Arbitrum One</b>, then deposit on Hyperliquid.</p>
       <a class="btn ghost" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Deposit on <img class="hl" src="assets/hyperliquid.png" alt="Hyperliquid"> ↗</a>
       <button class="btn ghost" id="recheck">Check again</button>
       <button class="btn ghost" id="demoBal" hidden>Preview with an example balance (11.80 USDC)</button>
@@ -503,7 +506,7 @@ if (linkCode) $('code').value = linkCode.toUpperCase();
 const TEST = fromLink.has('test');
 if (TEST) {
   $('email').type = 'text';
-  document.querySelector('.top').insertAdjacentHTML('beforeend', '<div class="small ok" style="text-align:center;margin-top:6px">TEST MODE · type anything, e.g. "test". Wallet: "test" = 120 USDC, "test 25" or "test 3" to try other balances</div>');
+  document.querySelector('.top').insertAdjacentHTML('beforeend', '<div class="small ok" style="text-align:center;margin-top:6px">TEST MODE · type "test" anywhere · wallet "test 25" / "test 3" for other balances</div>');
 }
 function codeState() {
   const c = $('code').value.trim();

@@ -22,10 +22,10 @@ p{margin:0}
 img{max-width:100%}
 
 /* ---------- scene: full-bleed Sui Yu video, crossfades per step */
-.scene{position:fixed;left:0;right:0;top:0;height:clamp(200px,36vh,300px);z-index:0;overflow:hidden;background:var(--ink)}
+.scene{position:fixed;left:0;right:0;top:var(--th,0px);height:clamp(200px,36vh,300px);z-index:0;overflow:hidden;background:var(--ink)}
 .scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .9s var(--ease),transform 1.6s var(--ease)}
 .scene video.on{opacity:1;transform:none}
-.scene video.tall{object-position:50% 14%}
+.scene video.tall{object-position:50% 30%}
 .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,5,12,.55) 0,transparent 30%,transparent 55%,var(--ink) 100%);pointer-events:none}
 .glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 40% at 50% 100%,rgba(59,10,92,.6),transparent 70%)}
 
@@ -196,9 +196,9 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
 
 /* ---------- desktop: full-bleed scene, card on the left (like the vault sign-in) */
 @media (min-width:960px){
-  .scene{height:100%}
+  .scene{height:calc(100% - var(--th,0px))}
   .scene:after{background:linear-gradient(90deg,var(--ink) 0,rgba(7,5,12,.82) 28%,rgba(7,5,12,.15) 55%,transparent 75%),linear-gradient(0deg,rgba(7,5,12,.55),transparent 30%)}
-  .scene video{object-position:100% 50%}
+  .scene video{object-position:100% 0%}
   .scene video.side{left:auto;width:64%;object-position:40% 50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%);mask-image:linear-gradient(90deg,transparent,#000 25%)}
   .scene video.tall{left:auto;width:52%;object-position:50% 30%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
   .glow{background:radial-gradient(50% 60% at 20% 60%,rgba(59,10,92,.55),transparent 70%)}
@@ -252,7 +252,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
     <section data-screen="verify" data-n="1" data-name="Account" data-say="Check your inbox. The code lasts 15 minutes." hidden>
       <h1 class="h"><span class="e">Check your</span><span class="k">email</span></h1>
       <p class="lede">We sent an 8-digit code to <b class="ink" id="sentTo"></b>. <a href="#signup">Change</a></p>
-      <div class="field"><label class="label" for="otp">Sign-in code</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="12345678"></div>
+      <div class="field"><label class="label" for="otp">Sign-in code</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="12345678"><p class="small ok">Preview: no email is sent. Type any 8 digits, or <a href="#" id="testOtp">fill a test code</a>.</p></div>
       <button class="btn" id="verifyBtn" disabled>Verify and continue <span class="arr">↗</span></button>
       <button class="btn ghost" id="resendBtn" disabled>Resend code</button>
       <p class="small" style="text-align:center;color:var(--dim)">Not there? Check spam or promotions.</p>
@@ -396,6 +396,8 @@ const SCENE = { signup: 'vault', verify: 'vault', unlocked: 'key', ready: 'desk'
 const TALL = ['charts', 'orb'], SIDE = ['key'];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sceneNow = '';
+function setTop(){ document.documentElement.style.setProperty('--th', document.querySelector('.top').offsetHeight + 'px'); }
+addEventListener('resize', setTop); setTop();
 function setScene(name) {
   const key = SCENE[name] || 'vault';
   if (key === sceneNow) return;
@@ -467,6 +469,7 @@ $('signupBtn').onclick = () => { sessionStorage.setItem('animas_email', $('email
 // ponytail: preview accepts any 8 digits; the real app checks the emailed code
 $('otp').addEventListener('input', () => { $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 8); $('verifyBtn').disabled = $('otp').value.length !== 8; });
 $('verifyBtn').onclick = () => (location.hash = 'unlocked');
+$('testOtp').onclick = (e) => { e.preventDefault(); $('otp').value = '12345678'; $('otp').dispatchEvent(new Event('input')); };
 let resendT;
 function resendTimer() {
   clearInterval(resendT);

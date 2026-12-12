@@ -197,9 +197,18 @@ input.good{border-color:var(--green);box-shadow:0 0 0 4px rgba(91,214,154,.12)}
       <h1 class="h"><span class="e">Create your</span><span class="k">account</span></h1>
       <div class="field"><label class="label" for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@email.com"></div>
       <div class="field"><label class="label" for="code">Access code</label><input id="code" type="text" autocapitalize="characters" placeholder="Telegram, CMC or promo code"><p class="small" id="codeMsg"></p></div>
-      <button class="btn" id="signupBtn" disabled>Send me a sign-in code <span class="arr">↗</span></button>
+      <button class="btn" id="signupBtn" disabled>Email me a sign-in code <span class="arr">↗</span></button>
       <a class="btn ghost" href="https://t.me/projektanimas_bot?text=%2Fgetcode" target="_blank" rel="noopener">No code? Get one free on Telegram</a>
-      <p class="small" style="text-align:center;color:var(--dim)">Sign-in codes stay valid for 15 minutes.</p>
+          </section>
+
+    <!-- 1a. Email code -->
+    <section data-screen="verify" data-n="1" data-name="Account" data-say="Check your inbox. The code lasts 15 minutes." hidden>
+      <h1 class="h"><span class="e">Check your</span><span class="k">email</span></h1>
+      <p class="lede">We sent an 8-digit code to <b class="ink" id="sentTo"></b>. <a href="#signup">Change</a></p>
+      <div class="field"><label class="label" for="otp">Sign-in code</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="12345678"></div>
+      <button class="btn" id="verifyBtn" disabled>Verify and continue <span class="arr">↗</span></button>
+      <button class="btn ghost" id="resendBtn" disabled>Resend code</button>
+      <p class="small" style="text-align:center;color:var(--dim)">Not there? Check spam or promotions.</p>
     </section>
 
     <!-- 1b. Unlocked -->
@@ -330,6 +339,7 @@ function show() {
   sessionStorage.setItem('animas_screen', el.dataset.screen);
   if (el.dataset.screen === 'funds') checkBalance();
   if (el.dataset.screen === 'unlocked') sparks();
+  if (el.dataset.screen === 'verify') { $('sentTo').textContent = sessionStorage.getItem('animas_email') || 'your email'; $('otp').value = ''; $('verifyBtn').disabled = true; resendTimer(); }
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', show);
@@ -357,7 +367,15 @@ function codeState() {
 }
 ['code', 'email'].forEach((id) => $(id).addEventListener('input', codeState));
 codeState();
-$('signupBtn').onclick = () => (location.hash = 'unlocked'); // ponytail: preview skips the email code; the real app sends one
+$('signupBtn').onclick = () => { sessionStorage.setItem('animas_email', $('email').value); location.hash = 'verify'; };
+// ponytail: preview accepts any 8 digits; the real app checks the emailed code
+$('otp').addEventListener('input', () => { $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 8); $('verifyBtn').disabled = $('otp').value.length !== 8; });
+$('verifyBtn').onclick = () => (location.hash = 'unlocked');
+function resendTimer() {
+  let n = 30; $('resendBtn').disabled = true;
+  const t = setInterval(() => { $('resendBtn').textContent = n ? `Resend code in ${n--}s` : 'Resend code'; if (n < 0) { clearInterval(t); $('resendBtn').disabled = false; } }, 1000);
+}
+$('resendBtn').onclick = resendTimer;
 
 // Detect browser wallets (EIP-6963) and offer a phone deep link instead of a dead end.
 const wallets = [];

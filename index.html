@@ -128,6 +128,12 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
 .yn .opt::before{content:"";width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--mono);border:1px solid var(--line2);background:rgba(7,5,12,.5)}
 .yn .opt[data-a=yes]::before{content:"✓"}
 .yn .opt[data-a=no]::before{content:"?"}
+.yn .opt[data-a=mm]::before{content:"🦊"}
+.yn .opt[data-a=other]::before{content:"◎"}
+.yn3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:429px){.yn3{grid-template-columns:1fr}.yn3 .opt{flex-direction:row;justify-content:flex-start;text-align:left;min-height:70px;padding:12px 16px;gap:14px}.yn3 .opt::before{flex:none}}
+.yn .opt small{display:block;font:500 11px/1.3 var(--mono);color:var(--dim);margin-top:2px;letter-spacing:.02em}
+.yn .opt.sel small{color:inherit;opacity:.8}
 .yn .opt.sel{border-color:var(--lime);background:rgba(222,236,27,.12);color:var(--lime);box-shadow:0 0 0 4px rgba(222,236,27,.1)}
 .yn .opt.sel::before{background:var(--lime);color:#0B0712;border-color:var(--lime)}
 
@@ -274,8 +280,8 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
     <!-- 2a. Two quick questions (no "I'm ready" button to skip past) -->
     <section data-screen="ready" data-n="2" data-name="Wallet" data-say="Two quick questions so I send you the right way." hidden>
       <h1 class="h"><span class="e">Two quick</span><span class="k">questions</span></h1>
-      <div class="q" id="q1"><p class="ink qt"><span class="num">1</span><span>Do you have a wallet app, like MetaMask?</span></p>
-        <div class="yn"><button class="opt" data-q="1" data-a="yes">Yes, I have one</button><button class="opt" data-q="1" data-a="no">No / not sure</button></div></div>
+      <div class="q" id="q1"><p class="ink qt"><span class="num">1</span><span>Which wallet do you use?</span></p>
+        <div class="yn yn3"><button class="opt" data-q="1" data-a="mm"><span>MetaMask<small>Most people</small></span></button><button class="opt" data-q="1" data-a="other"><span>Another wallet<small>Rabby, Trust, Coinbase…</small></span></button><button class="opt" data-q="1" data-a="no"><span>No wallet yet<small>Or not sure</small></span></button></div></div>
       <div class="q" id="q2" hidden><p class="ink qt"><span class="num">2</span><span>Is there USDC in your <img class="hl" src="assets/hyperliquid.png" alt="Hyperliquid"> account?</span></p>
         <div class="yn"><button class="opt" data-q="2" data-a="yes">Yes, I deposited</button><button class="opt" data-q="2" data-a="no">No / not sure</button></div></div>
     </section>
@@ -315,6 +321,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
       <h1 class="h"><span class="e">Connect your</span><span class="k">wallet</span></h1>
       <div id="injected" style="display:flex;flex-direction:column;gap:10px"></div>
       <a class="opt" id="mmLink" href="#"><span class="ic">🦊</span><span class="grow"><span class="t">Open in MetaMask app</span><span class="s">Best on phone · or use your preferred wallet’s browser</span></span><span>→</span></a>
+      <button class="opt" id="otherLink" hidden><span class="ic">◎</span><span class="grow"><span class="t">Open this page in your wallet app</span><span class="s" id="otherMsg">Tap to copy the link, then paste it in your wallet’s browser tab</span></span><span>⧉</span></button>
       <div class="field">
         <label class="label" for="addr">Or paste your Hyperliquid address</label>
         <input id="addr" type="text" placeholder="0x…" spellcheck="false" autocapitalize="off" autocomplete="off">
@@ -499,6 +506,10 @@ addEventListener('eip6963:announceProvider', (e) => {
 dispatchEvent(new Event('eip6963:requestProvider'));
 $('mmLink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '#wallet';
 
+// MetaMask users get the MetaMask deep link; other wallets get a copy-link card.
+function walletKind() { const other = sessionStorage.getItem('animas_wallet') === 'other'; $('mmLink').hidden = other; $('otherLink').hidden = !other; }
+$('otherLink').onclick = async () => { const u = location.origin + location.pathname + location.search + '#wallet'; try { await navigator.clipboard.writeText(u); $('otherMsg').textContent = '✓ Link copied. Paste it in your wallet’s browser tab'; } catch { $('otherMsg').textContent = u; } };
+addEventListener('hashchange', walletKind); walletKind();
 $('addrBtn').onclick = () => {
   const a = $('addr').value.trim();
   if (TEST && !ADDR.test(a) && a) { sessionStorage.setItem('animas_testbal', (a.match(/[\d.]+/) || ['120'])[0]); return useAddress('0x' + '7e57'.repeat(10)); }
@@ -559,7 +570,7 @@ const ans = {};
 document.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => {
   ans[b.dataset.q] = b.dataset.a;
   document.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach((o) => o.classList.toggle('sel', o === b));
-  if (b.dataset.q === '1') { if (b.dataset.a === 'no') return setTimeout(() => (location.hash = 'newwallet'), 250); $('q2').hidden = false; }
+  if (b.dataset.q === '1') { sessionStorage.setItem('animas_wallet', b.dataset.a); if (b.dataset.a === 'no') return setTimeout(() => (location.hash = 'newwallet'), 250); $('q2').hidden = false; }
   if (b.dataset.q === '2') setTimeout(() => (location.hash = b.dataset.a === 'yes' ? 'wallet' : 'deposit'), 250);
 }));
 // Setup guides: Next stays locked until they tick that they did it.

@@ -6,6 +6,7 @@ Design is open: match the main site. This file fixes the steps, the copy that ma
 The flow has 4 steps behind one progress bar: Account → Wallet → Funds → Go live.
 
 **Rules for the whole flow**
+- Every screen has a "Need help? Chat with us" Telegram link (tracked): https://t.me/suiyu_animas?text=hey%20Sui%20Yu%2C%20i%20need%20help%20with%20the%20registration%20%5Bweb%5D
 - Save progress on every screen (email, address, current step). A reload or a return visit resumes where the user left off.
 - Show what's needed in the step where it's needed, not on a page before sign-up.
 - No dead ends. Every error says what to do next.
@@ -25,15 +26,15 @@ The flow has 4 steps behind one progress bar: Account → Wallet → Funds → G
 - Add a "Not there? Check spam" hint.
 
 **1.3 Free access unlocked**
-- Shows the 4-step checklist with step 1 ticked and one button: "Connect Hyperliquid". No dead-end "Done".
+- Shows the 4-step checklist with step 1 ticked and one button: "Continue to wallet setup". No dead-end "Done".
 - No separate invite-code popup, and no route to the $99.99 page from the Free Hyperliquid option.
 
 ## Step 2: Wallet
 **2.1 Two quick questions (no single "I'm ready" button)**
 Users skim and tap the first big button, so make them answer concrete questions:
-- Q1 "Do you have a wallet app, like MetaMask?" [Yes, I have one] [No / not sure]. No → 2.1a.
-- Q2 appears after a Yes: "Is there USDC in your Hyperliquid account?" [Yes, I deposited] [No / not sure]. No → 2.1b. Both Yes → 2.2.
-- "Not sure" counts as No.
+- Q1 "Which wallet do you use?" three equal-size options: [MetaMask] [Another wallet] [No wallet yet / not sure]. No wallet → 2.1a.
+- Q2 appears after MetaMask or Another wallet: "Is there USDC in your Hyperliquid account?" [Yes, I deposited] [No / not sure]. No → 2.1b. Yes → 2.2.
+- "Not sure" counts as No. The Q1 choice is saved: MetaMask users get the MetaMask deep link on 2.2, "Another wallet" users get a "copy this link into your wallet's browser" card instead.
 
 **2.1a Get a wallet app**
 - Steps: 1) Install MetaMask or your preferred wallet. 2) Create a new wallet. 3) Write the 12 recovery words on paper; Animas will never ask for them.
@@ -41,7 +42,9 @@ Users skim and tap the first big button, so make them answer concrete questions:
 - "Next: add USDC" stays locked until they tick "I've made my wallet and written down my recovery words." Then → 2.1b.
 
 **2.1b Add USDC to Hyperliquid**
-- Steps: 1) Withdraw USDC (not USDT) on Arbitrum One. 2) Also about US$1 of ETH on Arbitrum. 3) Open Hyperliquid, Connect your wallet (not "Log in with email"), Deposit. 4) At least 10 USDC, 50+ best.
+- Steps (kept short on purpose): 1) Withdraw USDC from your exchange on Arbitrum One. 2) Open Hyperliquid → Connect your wallet → Deposit, with a red "✕ Not 'Log in with email'" pill. 3) Deposit 10+ USDC (we recommend $100 so Animas can follow the strategy properly).
+- Small grey line under the steps: "Wallet asks for a gas fee? Add a little ETH on Arbitrum." (Not a required step: sources disagree on whether Hyperliquid deposits need ETH gas.)
+- USDC is shown as a lime pill wherever it appears.
 - Button: "Open Hyperliquid ↗".
 - "Next: connect my wallet" stays locked until they tick "I've deposited USDC on Hyperliquid with my wallet." Then → 2.2.
 - "You can leave and come back. We'll remember where you were."
@@ -50,6 +53,7 @@ Users skim and tap the first big button, so make them answer concrete questions:
 **2.2 Connect your wallet**
 - Detect browser wallets (EIP-6963) and list each one as a button.
 - **On a phone with no wallet:** "Open in MetaMask app" deep link (`https://metamask.app.link/dapp/{host}{path}`), or your preferred wallet's browser.
+- **In-app browsers (Telegram etc.):** if no wallet is detected on a phone, show above the options: "On your phone? Open this page in your wallet app's browser (e.g. MetaMask → Browser). Telegram's browser can't approve Animas later." Most users arrive from Telegram links.
 - **Fallback:** paste a Hyperliquid address. Check it's 0x + 40 hex characters and show an inline error if not.
 - **Email-login note:** "Signed up to Hyperliquid with email? That wallet can't connect yet." Link it to the wallet-app setup. Long term, support Privy/WalletConnect.
 
@@ -59,18 +63,22 @@ Users skim and tap the first big button, so make them answer concrete questions:
 | Balance | Message | Continue button |
 |---|---|---|
 | Under 10 USDC | "You need X more USDC (minimum 10)." | Hidden |
-| 10–49 USDC | "Under 50 some trades get skipped." | Shown |
-| 50+ USDC | "You're all set." | Shown |
+| 10–99 USDC | "You can start. We recommend 100 USDC so Animas can follow the strategy properly, but it's not a must." | Shown |
+| 100+ USDC | "You're all set." | Shown |
 
-- Funding note: "Withdraw USDC (not USDT) on Arbitrum One, plus about US$1 of ETH on Arbitrum. TRC20 won't arrive."
+- Meter: Min 10 marker, "Recommended 100". 100 is a recommendation only; 10 is the only hard minimum.
+
+- Funding note: "Need more? Withdraw USDC on Arbitrum One, then deposit on Hyperliquid."
 - Buttons: "Deposit on Hyperliquid ↗" and "Check again".
 
 ## Step 4: Go live
 - **Before the button:** "Animas can place trades, but never withdraw. Your funds stay in your account, and you can withdraw anytime."
 - **Warning note:** "Seeing a high-risk warning? That's normal for a new API wallet. Check the request says animas.azmth.ai." Also ask Blockaid to review the agent addresses.
 - Risk preset (from the live app's review step) is preselected; keep it to one choice.
+- **No wallet to sign with** (e.g. pasted an address inside Telegram's browser): show at the top "Open this page in your wallet app to approve. This browser has no wallet to sign with." with [Open in MetaMask app] (deep link to the approve step) and [Copy link for another wallet].
+- Show the CAN / NEVER cards big: "Animas CAN place and close trades for you" (green) and "Animas can NEVER withdraw your funds. You can withdraw anytime." (red).
 - Risk checkbox → "Approve in your wallet". This is 2 signatures in a row: ApproveAgent, then ApproveBuilderFee. Then activate. Drop the typed "ACTIVATE LIVE TRADING" phrase if compliance allows; the checkbox does the job.
-- **Success:** "You're all set". The first trade can take a few hours; pause anytime.
+- **Success:** "You're all set". The first trade can take a few hours; pause anytime. Main button "Go to dashboard" → https://animas.azmth.ai/ , then "Chat with us on Telegram", then a small "start again" link (preview only).
 - **Failure:** an honest error screen.
   - Show everything that already succeeded (ticked).
   - Say no trades were placed and the USDC didn't move.

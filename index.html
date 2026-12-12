@@ -163,6 +163,12 @@ input.good{border-color:var(--green);box-shadow:0 0 0 4px rgba(91,214,154,.12)}
 }
 @keyframes bob{50%{transform:translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.q{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--hair);animation:enter .4s both}
+.qt{display:flex;gap:10px;align-items:center;font-weight:600;font-size:16px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn .opt{justify-content:center;text-align:center;padding:14px 10px}
+.yn .opt.sel{border-color:var(--lime);background:rgba(222,236,27,.12);color:var(--lime)}
+a.btn[aria-disabled=true]{opacity:.35;pointer-events:none;box-shadow:none}
 </style>
 </head>
 <body>
@@ -224,16 +230,43 @@ input.good{border-color:var(--green);box-shadow:0 0 0 4px rgba(91,214,154,.12)}
       <a class="btn" href="#ready">Connect <img class="hl" src="assets/hyperliquid.png" alt="Hyperliquid" style="filter:brightness(0)"> <span class="arr">↗</span></a>
     </section>
 
-    <!-- 2a. Ready? -->
-    <section data-screen="ready" data-n="2" data-name="Wallet" data-say="Quick check: do you use Hyperliquid with a wallet app yet?" hidden>
-      <h1 class="h"><span class="e">Connect your</span><span class="k">wallet</span></h1>
-      <a class="opt hot" href="#wallet"><span class="ic">✓</span><span class="grow"><span class="t">Yes, I’m ready</span><span class="s">I use Hyperliquid with MetaMask or my preferred wallet</span></span><span>→</span></a>
+    <!-- 2a. Two quick questions (no "I'm ready" button to skip past) -->
+    <section data-screen="ready" data-n="2" data-name="Wallet" data-say="Two quick questions so I send you the right way." hidden>
+      <h1 class="h"><span class="e">Two quick</span><span class="k">questions</span></h1>
+      <div class="q" id="q1"><p class="ink qt"><span class="num">1</span><span>Do you have a wallet app, like MetaMask?</span></p>
+        <div class="yn"><button class="opt" data-q="1" data-a="yes">Yes, I have one</button><button class="opt" data-q="1" data-a="no">No / not sure</button></div></div>
+      <div class="q" id="q2" hidden><p class="ink qt"><span class="num">2</span><span>Is there USDC in your <img class="hl" src="assets/hyperliquid.png" alt="Hyperliquid"> account?</span></p>
+        <div class="yn"><button class="opt" data-q="2" data-a="yes">Yes, I deposited</button><button class="opt" data-q="2" data-a="no">No / not sure</button></div></div>
+    </section>
+
+    <!-- 2a-i. Get a wallet -->
+    <section data-screen="newwallet" data-n="2" data-name="Wallet" data-say="No worries, everyone starts here. Takes 2 minutes." hidden>
+      <p class="label" style="margin-top:6px">New wallet · part 1 of 2</p>
+      <h1 class="h"><span class="e">Get a</span><span class="k">wallet app</span></h1>
       <div class="list">
-        <p class="label">New? Here’s the setup</p>
-        <div class="li"><span class="num">1</span><p class="small"><b class="ink">Get a wallet app.</b> <a href="https://metamask.io" target="_blank" rel="noopener">MetaMask</a> or your preferred wallet. Keep your recovery phrase on paper.</p></div>
-        <div class="li"><span class="num">2</span><p class="small"><b class="ink">Deposit USDC on <a href="https://app.hyperliquid.xyz" target="_blank" rel="noopener">Hyperliquid</a>.</b> Connect your wallet there (not email), then tap Deposit.</p></div>
-        <div class="li"><span class="num">3</span><p class="small"><b class="ink">Come back here.</b> We’ll pick up where you left off.</p></div>
+        <div class="li"><span class="num">1</span><p class="small"><b class="ink">Install MetaMask</b> or your preferred wallet. Phone: App Store or Google Play. Computer: the Chrome extension.</p></div>
+        <div class="li"><span class="num">2</span><p class="small"><b class="ink">Tap “Create a new wallet”</b> and set a password.</p></div>
+        <div class="li"><span class="num">3</span><p class="small"><b class="ink">Write the 12 recovery words on paper.</b> Never share them. Animas will never ask for them.</p></div>
       </div>
+      <a class="btn ghost" href="https://metamask.io/download/" target="_blank" rel="noopener">Get MetaMask ↗</a>
+      <label class="check"><input type="checkbox" class="gate"> I’ve made my wallet and written down my recovery words.</label>
+      <a class="btn" href="#deposit" aria-disabled="true">Next: add USDC <span class="arr">↗</span></a>
+    </section>
+
+    <!-- 2a-ii. Deposit on Hyperliquid -->
+    <section data-screen="deposit" data-n="2" data-name="Wallet" data-say="Now put some USDC on Hyperliquid. At least 10." hidden>
+      <p class="label" style="margin-top:6px">New wallet · part 2 of 2</p>
+      <h1 class="h"><span class="e">Add USDC to</span><span class="k">Hyperliquid</span></h1>
+      <div class="list">
+        <div class="li"><span class="num">1</span><p class="small"><b class="ink">On your exchange, withdraw USDC</b> (not USDT) to your wallet address. Network: <b class="ink">Arbitrum One</b>. TRC20 won’t arrive.</p></div>
+        <div class="li"><span class="num">2</span><p class="small"><b class="ink">Also send about US$1 of ETH</b> on Arbitrum. It pays the deposit fee.</p></div>
+        <div class="li"><span class="num">3</span><p class="small"><b class="ink">Open Hyperliquid, tap Connect, pick your wallet</b> (not “Log in with email”), then tap Deposit.</p></div>
+        <div class="li"><span class="num">4</span><p class="small"><b class="ink">Deposit at least 10 USDC.</b> 50+ works best.</p></div>
+      </div>
+      <a class="btn ghost" href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Open Hyperliquid ↗</a>
+      <label class="check"><input type="checkbox" class="gate"> I’ve deposited USDC on Hyperliquid with my wallet.</label>
+      <a class="btn" href="#wallet" aria-disabled="true">Next: connect my wallet <span class="arr">↗</span></a>
+      <p class="small" style="text-align:center;color:var(--dim)">You can leave and come back. We’ll remember where you were.</p>
     </section>
 
     <!-- 2b. Wallet -->
@@ -247,7 +280,7 @@ input.good{border-color:var(--green);box-shadow:0 0 0 4px rgba(91,214,154,.12)}
         <p class="small bad" id="addrMsg" hidden>That doesn’t look like a wallet address (0x + 40 characters).</p>
       </div>
       <button class="btn ghost" id="addrBtn">Check this address</button>
-      <p class="note"><b>Signed up to Hyperliquid with email?</b> That wallet can’t connect yet. <a href="#ready" style="color:var(--amber)">Set up a wallet app instead</a></p>
+      <p class="note"><b>Signed up to Hyperliquid with email?</b> That wallet can’t connect yet. <a href="#newwallet" style="color:var(--amber)">Set up a wallet app instead</a></p>
     </section>
 
     <!-- 3. Funds -->
@@ -338,6 +371,7 @@ function show() {
   $('say').textContent = el.dataset.say;
   sessionStorage.setItem('animas_screen', el.dataset.screen);
   if (el.dataset.screen === 'funds') checkBalance();
+  if (el.dataset.screen === 'ready') { $('q2').hidden = true; document.querySelectorAll('[data-q]').forEach((o) => o.classList.remove('sel')); }
   if (el.dataset.screen === 'unlocked') sparks();
   if (el.dataset.screen === 'verify') { $('sentTo').textContent = sessionStorage.getItem('animas_email') || 'your email'; $('otp').value = ''; $('verifyBtn').disabled = true; resendTimer(); }
   window.scrollTo(0, 0);
@@ -442,6 +476,17 @@ function render(usdc) {
 }
 $('recheck').onclick = checkBalance;
 $('demoBal').onclick = () => render(11.8);
+
+// Wallet questions: both "yes" → connect; any "no" → the setup guide for that part.
+const ans = {};
+document.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => {
+  ans[b.dataset.q] = b.dataset.a;
+  document.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach((o) => o.classList.toggle('sel', o === b));
+  if (b.dataset.q === '1') { if (b.dataset.a === 'no') return setTimeout(() => (location.hash = 'newwallet'), 250); $('q2').hidden = false; }
+  if (b.dataset.q === '2') setTimeout(() => (location.hash = b.dataset.a === 'yes' ? 'wallet' : 'deposit'), 250);
+}));
+// Setup guides: Next stays locked until they tick that they did it.
+document.querySelectorAll('.gate').forEach((g) => (g.onchange = () => g.closest('section').querySelector('a.btn[href^="#"]').setAttribute('aria-disabled', !g.checked)));
 
 $('risk').onchange = () => ($('approveBtn').disabled = !$('risk').checked);
 $('approveBtn').onclick = () => (location.hash = 'live'); // ponytail: preview doesn't sign; the real app sends ApproveAgent + ApproveBuilderFee here

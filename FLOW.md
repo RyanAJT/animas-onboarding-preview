@@ -9,6 +9,7 @@ The flow has 4 steps behind one progress bar: Account → Wallet → Funds → G
 - Save progress on every screen (email, address, current step). A reload or a return visit resumes where the user left off.
 - Show what's needed in the step where it's needed, not on a page before sign-up.
 - No dead ends. Every error says what to do next.
+- Build it as if users don't read: the "new user" path must be as prominent as the "ready" path, and important steps are gated by a tick or a real check.
 
 ## Step 1: Account
 **1.1 Create your account**
@@ -28,12 +29,23 @@ The flow has 4 steps behind one progress bar: Account → Wallet → Funds → G
 - No separate invite-code popup, and no route to the $99.99 page from the Free Hyperliquid option.
 
 ## Step 2: Wallet
-**2.1 "Do you use Hyperliquid with a wallet app?"**
-- **Yes** → 2.2.
-- **New** → 3 short steps:
-  1. Get MetaMask or your preferred wallet.
-  2. Deposit USDC on Hyperliquid, with the wallet connected (not email).
-  3. Come back.
+**2.1 Two quick questions (no single "I'm ready" button)**
+Users skim and tap the first big button, so make them answer concrete questions:
+- Q1 "Do you have a wallet app, like MetaMask?" [Yes, I have one] [No / not sure]. No → 2.1a.
+- Q2 appears after a Yes: "Is there USDC in your Hyperliquid account?" [Yes, I deposited] [No / not sure]. No → 2.1b. Both Yes → 2.2.
+- "Not sure" counts as No.
+
+**2.1a Get a wallet app**
+- Steps: 1) Install MetaMask or your preferred wallet. 2) Create a new wallet. 3) Write the 12 recovery words on paper; Animas will never ask for them.
+- Button: "Get MetaMask ↗".
+- "Next: add USDC" stays locked until they tick "I've made my wallet and written down my recovery words." Then → 2.1b.
+
+**2.1b Add USDC to Hyperliquid**
+- Steps: 1) Withdraw USDC (not USDT) on Arbitrum One. 2) Also about US$1 of ETH on Arbitrum. 3) Open Hyperliquid, Connect your wallet (not "Log in with email"), Deposit. 4) At least 10 USDC, 50+ best.
+- Button: "Open Hyperliquid ↗".
+- "Next: connect my wallet" stays locked until they tick "I've deposited USDC on Hyperliquid with my wallet." Then → 2.2.
+- "You can leave and come back. We'll remember where you were."
+- Step 3's balance check still catches anyone who ticks without doing it.
 
 **2.2 Connect your wallet**
 - Detect browser wallets (EIP-6963) and list each one as a button.

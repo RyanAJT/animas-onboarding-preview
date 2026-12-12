@@ -65,23 +65,6 @@ aside .step.on{color:var(--ink);font-weight:600}
 <div class="top"><div class="logo"><b>ANI</b>MAS</div><span class="small" id="stepLabel"></span></div>
 <div class="bar" id="progress"><i></i></div>
 
-<!-- 1. Before you start -->
-<section data-screen="start" data-step="" data-pct="0">
-<p class="small" style="color:var(--lime);font-weight:600;letter-spacing:.12em">5 MINUTES · BEFORE YOU SIGN UP</p>
-<h1>What you need to start</h1>
-<p>Have these ready and setup takes one go.</p>
-<div class="card">
-<div class="row"><span class="n">1</span><div><p class="ink"><b>MetaMask or Rabby wallet</b></p><p class="small">Free app. Hyperliquid email login won’t connect.</p></div></div>
-<div class="row"><span class="n">2</span><div><p class="ink"><b>USDC, not USDT</b></p><p class="small">Animas trades with USDC only.</p></div></div>
-<div class="row"><span class="n">3</span><div><p class="ink"><b>On the Arbitrum One network</b></p><p class="small">Pick “Arbitrum” when you withdraw from your exchange.</p></div></div>
-<div class="row"><span class="n">4</span><div><p class="ink"><b>A little ETH on Arbitrum</b></p><p class="small">About US$1, to pay the deposit fee.</p></div></div>
-<div class="row"><span class="n">5</span><div><p class="ink"><b>10+ USDC deposited in Hyperliquid</b></p><p class="small">50+ recommended so no trades get skipped.</p></div></div>
-</div>
-<p class="note">Only have USDT on TRC20? Swap it to USDC on Arbitrum first. TRC20 won’t arrive on Hyperliquid.</p>
-<div class="spacer"></div>
-<a class="btn" href="#signup">I’m ready, sign me up</a>
-</section>
-
 <!-- 2. Signup with one code box -->
 <section data-screen="signup" data-step="Step 1 of 4 · Access" data-pct="25" hidden>
 <h1>Create your account</h1>
@@ -149,6 +132,7 @@ aside .step.on{color:var(--ink);font-weight:600}
 <p class="small" style="display:flex;justify-content:space-between"><span>Minimum 10</span><span>Recommended 50</span></p>
 <p class="small" id="balMsg">Checking Hyperliquid…</p>
 </div>
+<p class="note">Need USDC? Withdraw <b>USDC (not USDT)</b> from your exchange on <b>Arbitrum One</b>, plus about US$1 of ETH on Arbitrum for the deposit fee. TRC20 won’t arrive on Hyperliquid.</p>
 <p class="small ink"><b>Adding more?</b> USDC · Arbitrum One · <span class="bad">not TRC20</span> · <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Open Hyperliquid to deposit ↗</a></p>
 <button class="btn ghost" id="recheck">Check again</button>
 <button class="btn ghost" id="demoBal" hidden>Preview with an example balance (11.80 USDC)</button>
@@ -176,7 +160,7 @@ aside .step.on{color:var(--ink);font-weight:600}
 <p>Animas is now watching the market for you. Your first trade can take a few hours: it only enters when a setup appears.</p>
 <div class="card"><p class="small">Pause anytime from the dashboard. Your money stays in your account.</p></div>
 <div class="spacer"></div>
-<a class="btn" href="#start">Start the preview again</a>
+<a class="btn" href="#signup">Start the preview again</a>
 </section>
 
 <!-- 9. Honest error -->
@@ -198,13 +182,13 @@ let address = sessionStorage.getItem('animas_addr') || '';
 
 // Routing: one screen per hash. Progress is kept in sessionStorage so a reload doesn't lose it.
 function show() {
-  const name = location.hash.slice(1) || sessionStorage.getItem('animas_screen') || 'start';
-  const el = document.querySelector(`[data-screen="${name}"]`) || document.querySelector('[data-screen="start"]');
+  const name = location.hash.slice(1) || sessionStorage.getItem('animas_screen') || 'signup';
+  const el = document.querySelector(`[data-screen="${name}"]`) || document.querySelector('[data-screen="signup"]');
   document.querySelectorAll('[data-screen]').forEach((s) => (s.hidden = s !== el));
   $('stepLabel').textContent = el.dataset.step;
   $('progress').firstElementChild.style.width = el.dataset.pct + '%';
   sessionStorage.setItem('animas_screen', el.dataset.screen);
-  const order = ['start', 'signup', 'unlocked', 'ready', 'wallet', 'funds', 'approve', 'live', 'error'];
+  const order = ['signup', 'unlocked', 'ready', 'wallet', 'funds', 'approve', 'live', 'error'];
   document.querySelectorAll('aside .step').forEach((st) => {
     const mine = st.dataset.for.split(' ');
     const here = mine.includes(el.dataset.screen);

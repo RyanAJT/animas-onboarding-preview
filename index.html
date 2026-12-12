@@ -143,7 +143,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
 .note b{color:var(--amber)}
 .usdc{display:inline-block;padding:1px 8px;border-radius:99px;background:rgba(222,236,27,.14);border:1px solid rgba(222,236,27,.55);color:var(--lime);font:700 .92em var(--mono);letter-spacing:.04em;box-shadow:0 0 12px rgba(222,236,27,.18)}
 .warnpill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:rgba(255,77,94,.14);border:1px solid rgba(255,77,94,.6);color:#FF8A96;font-weight:700;font-size:.95em;box-shadow:0 0 12px rgba(255,77,94,.18)}
-.lede a,.note a,p.small a,a.small{display:inline-block;padding:10px 2px;margin:-10px -2px}
+.lede a,.note a:not(.btn),p.small a,a.small{display:inline-block;padding:10px 2px;margin:-10px -2px}
 .list{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .li{display:flex;gap:12px;align-items:flex-start}
 .li p{padding-top:2px}
@@ -176,7 +176,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
 .big small{font:500 12px var(--mono);letter-spacing:.12em;color:var(--mute);margin-left:6px}
 .meter{position:relative;height:12px;border-radius:8px;background:rgba(255,255,255,.07);margin:16px 0 8px;overflow:hidden}
 .meter i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;transition:width 1.2s var(--ease),background .3s}
-.meter s{position:absolute;left:20%;top:0;bottom:0;width:2px;background:var(--text);opacity:.6}
+.meter s{position:absolute;left:10%;top:0;bottom:0;width:2px;background:var(--text);opacity:.6}
 .scan{display:flex;align-items:center;gap:10px}
 .spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(222,236,27,.25);border-top-color:var(--lime);animation:spin .8s linear infinite;flex:none}
 #balMsg.ok{font-weight:700;font-size:15px}
@@ -305,7 +305,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
         <div class="li"><span class="num off">3</span><p class="ink">Add 10+ USDC</p></div>
         <div class="li"><span class="num off">4</span><p class="ink">Approve and go live</p></div>
       </div>
-      <a class="btn" href="#ready">Connect <img class="hl" src="assets/hyperliquid.png" alt="Hyperliquid"> <span class="arr">↗</span></a>
+      <a class="btn" href="#ready">Continue to wallet setup <span class="arr">↗</span></a>
     </section>
 
     <!-- 2a. Two quick questions (no "I'm ready" button to skip past) -->
@@ -351,6 +351,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
     <section data-screen="wallet" data-n="2" data-name="Wallet" data-say="Use the wallet that owns your Hyperliquid account. I only read its address." hidden>
       <h1 class="h"><span class="e">Connect your</span><span class="k">wallet</span></h1>
       <div id="injected" style="display:flex;flex-direction:column;gap:10px"></div>
+      <p class="note" id="inapp" hidden><b>On your phone?</b> Open this page in your wallet app’s browser (e.g. MetaMask → Browser). Telegram’s browser can’t approve Animas later.</p>
       <a class="opt" id="mmLink" href="#"><span class="ic">🦊</span><span class="grow"><span class="t">Open in MetaMask app</span><span class="s">Best on phone · or use your preferred wallet’s browser</span></span><span>→</span></a>
       <button class="opt" id="otherLink" hidden><span class="ic">◎</span><span class="grow"><span class="t">Open this page in your wallet app</span><span class="s" id="otherMsg">Tap to copy the link, then paste it in your wallet’s browser tab</span></span><span>⧉</span></button>
       <div class="field">
@@ -369,7 +370,7 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
       <div class="balance">
         <div class="big"><span id="bal">0.00</span><small>USDC</small></div>
         <div class="meter"><i id="meter"></i><s></s></div>
-        <div class="label" style="display:flex;justify-content:space-between"><span>Min 10</span><span>Recommended 50</span></div>
+        <div class="label" style="display:flex;justify-content:space-between"><span>Min 10</span><span>Recommended 100</span></div>
         <p class="small scan" id="balMsg" style="margin-top:12px"><span class="spinner"></span>Checking Hyperliquid…</p>
       </div>
       <p class="note">Need more? Withdraw <span class="usdc">USDC</span> on <b>Arbitrum One</b>, then deposit on Hyperliquid.</p>
@@ -382,6 +383,9 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
     <!-- 4. Approve -->
     <section data-screen="approve" data-n="4" data-name="Go live" data-say="Last step! Your wallet will ask you to approve twice." hidden>
       <h1 class="h"><span class="e">Let Animas</span><span class="k">trade</span></h1>
+      <div class="note" id="noSigner" hidden><b>Open this page in your wallet app to approve.</b> This browser has no wallet to sign with.
+        <a class="btn ghost" id="mmApprove" href="#" style="margin-top:10px">Open in MetaMask app <span class="arr">↗</span></a>
+        <button class="btn ghost" id="copyApprove" style="margin-top:8px">Copy link for another wallet</button></div>
       <div class="perm">
         <div class="yes"><i>✓</i><b>Animas CAN</b><strong>Place and close trades for you</strong></div>
         <div class="no"><i>✕</i><b>Animas can NEVER</b><strong>Withdraw your funds</strong><span>You can withdraw anytime.</span></div>
@@ -546,6 +550,12 @@ addEventListener('eip6963:announceProvider', (e) => {
 });
 dispatchEvent(new Event('eip6963:requestProvider'));
 $('mmLink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '#wallet';
+// No wallet in this browser (e.g. Telegram's in-app browser): steer to the wallet app's browser, which can sign.
+const noWallet = () => !window.ethereum && !wallets.length && !TEST;
+$('mmApprove').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '#approve';
+$('copyApprove').onclick = async () => { const u = location.origin + location.pathname + '#approve'; try { await navigator.clipboard.writeText(u); $('copyApprove').textContent = '✓ Link copied'; } catch { $('copyApprove').textContent = u; } };
+function signerCheck() { const nw = noWallet(); $('inapp').hidden = !(nw && /Mobi|Android|iPhone/i.test(navigator.userAgent)); $('noSigner').hidden = !nw; }
+addEventListener('hashchange', () => setTimeout(signerCheck, 300)); setTimeout(signerCheck, 600);
 
 // MetaMask users get the MetaMask deep link; other wallets get a copy-link card.
 function walletKind() { const other = sessionStorage.getItem('animas_wallet') === 'other'; $('mmLink').hidden = other; $('otherLink').hidden = !other; }
@@ -565,8 +575,8 @@ function useAddress(a) {
 
 // Check the balance BEFORE asking for any signature. Reads Hyperliquid's public API.
 function balanceStatus(usdc) {
-  if (usdc >= 50) return { level: 'ok', text: '✓ You’re all set.' };
-  if (usdc >= 10) return { level: 'warn', text: 'You can start. Under 50 USDC, some trades are too small for Hyperliquid and get skipped.' };
+  if (usdc >= 100) return { level: 'ok', text: '✓ You’re all set.' };
+  if (usdc >= 10) return { level: 'warn', text: 'You can start. We recommend 100 USDC so Animas can follow the strategy properly, but it’s not a must.' };
   return { level: 'bad', text: `You need ${(10 - usdc).toFixed(2)} more USDC to start (minimum 10). Deposit USDC on Arbitrum, then check again.` };
 }
 async function hl(type) {
@@ -597,7 +607,7 @@ function render(usdc) {
   const color = { ok: 'var(--gain)', warn: 'var(--amber)', bad: '#FF8A96' }[s.level];
   const t0 = performance.now();
   (function tick(t) { const k = Math.min((t - t0) / 1100, 1); $('bal').textContent = (usdc * (1 - Math.pow(1 - k, 3))).toFixed(2); if (k < 1) requestAnimationFrame(tick); })(t0);
-  $('meter').style.cssText = `width:${Math.min(usdc / 50, 1) * 100}%;background:${color};box-shadow:0 0 14px ${color}`;
+  $('meter').style.cssText = `width:${Math.min(usdc / 100, 1) * 100}%;background:${color};box-shadow:0 0 14px ${color}`;
   $('balMsg').textContent = s.text;
   $('balMsg').className = 'small ' + s.level;
   $('fundsNext').hidden = s.level === 'bad';

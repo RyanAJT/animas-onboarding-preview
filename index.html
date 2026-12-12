@@ -435,7 +435,7 @@ const ADDR = /^0x[0-9a-fA-F]{40}$/;
 let address = sessionStorage.getItem('animas_addr') || '';
 
 // Sui Yu scene per screen (UI only). Two <video>s crossfade; only the visible one plays.
-const SCENE = { signup: 'vault', verify: 'vault', unlocked: 'key', ready: 'desk', newwallet: 'wallet', deposit: 'wallet', wallet: 'wallet', funds: 'charts', approve: 'orb', live: 'orb', error: 'support' };
+const SCENE = { signup: 'vault', verify: 'vault', unlocked: 'key', ready: 'wallet', newwallet: 'wallet', deposit: 'wallet', wallet: 'wallet', funds: 'charts', approve: 'orb', live: 'orb', error: 'support' };
 const TALL = ['charts', 'orb'], SIDE = ['key'];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sceneNow = '';

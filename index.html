@@ -456,6 +456,12 @@ function sparks() {
 const fromLink = new URLSearchParams(location.search);
 const linkCode = fromLink.get('promo') || fromLink.get('code');
 if (linkCode) $('code').value = linkCode.toUpperCase();
+// Test mode (?test=1): anything goes, balance is faked. The normal link is untouched.
+const TEST = fromLink.has('test');
+if (TEST) {
+  $('email').type = 'text';
+  document.querySelector('.top').insertAdjacentHTML('beforeend', '<div class="small ok" style="text-align:center;margin-top:6px">TEST MODE · type anything, e.g. "test". Wallet: "test" = 120 USDC, "test 25" or "test 3" to try other balances</div>');
+}
 function codeState() {
   const c = $('code').value.trim();
   $('code').classList.toggle('good', c.length >= 4);
@@ -467,7 +473,7 @@ function codeState() {
 codeState();
 $('signupBtn').onclick = () => { sessionStorage.setItem('animas_email', $('email').value); location.hash = 'verify'; };
 // ponytail: preview accepts any 8 digits; the real app checks the emailed code
-$('otp').addEventListener('input', () => { $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 8); $('verifyBtn').disabled = $('otp').value.length !== 8; });
+$('otp').addEventListener('input', () => { if (TEST) return ($('verifyBtn').disabled = !$('otp').value.trim()); $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 8); $('verifyBtn').disabled = $('otp').value.length !== 8; });
 $('verifyBtn').onclick = () => (location.hash = 'unlocked');
 $('testOtp').onclick = (e) => { e.preventDefault(); $('otp').value = '12345678'; $('otp').dispatchEvent(new Event('input')); };
 let resendT;
@@ -495,6 +501,7 @@ $('mmLink').href = 'https://metamask.app.link/dapp/' + location.host + location.
 
 $('addrBtn').onclick = () => {
   const a = $('addr').value.trim();
+  if (TEST && !ADDR.test(a) && a) { sessionStorage.setItem('animas_testbal', (a.match(/[\d.]+/) || ['120'])[0]); return useAddress('0x' + '7e57'.repeat(10)); }
   $('addrMsg').hidden = ADDR.test(a);
   if (ADDR.test(a)) useAddress(a);
 };
@@ -511,6 +518,7 @@ function balanceStatus(usdc) {
   return { level: 'bad', text: `You need ${(10 - usdc).toFixed(2)} more USDC to start (minimum 10). Deposit USDC on Arbitrum, then check again.` };
 }
 async function hl(type) {
+  if (TEST && address === '0x' + '7e57'.repeat(10)) { await new Promise((r) => setTimeout(r, 700)); const v = sessionStorage.getItem('animas_testbal') || '120'; return type === 'spotClearinghouseState' ? { balances: [] } : { marginSummary: { accountValue: v } }; }
   const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, user: address }) });
   if (!r.ok) throw new Error('Hyperliquid ' + r.status);
   return r.json();

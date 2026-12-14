@@ -91,7 +91,7 @@ Copy that must stay word for word:
   - The balance counts up.
   - Confetti on unlock and on live.
   - `prefers-reduced-motion` turns all of these off.
-- **Assets:** all in `assets/`. The scene per screen is listed in `dev-flow.html` (`SCENE` map). The wallet steps use `scene-wallet.mp4`, the 2.0 orbit hologram.
+- **Assets:** all in `assets/`. The scene per screen is listed in `dev-flow.html` (`SCENE` map). The wallet steps use `scene-wallet-hd.mp4` (2560×1440, 6s seamless loop), the 2.0 orbit hologram. Keep it at 1440p and lightly compressed (CRF ~15): it is shown large on desktop and goes soft if re-encoded smaller.
 
 ## 4. Outside the UI (from the recordings)
 - MetaMask flags the staging domain as "Malicious" and the builder-fee approval as "High-risk". Ask Blockaid to review both.

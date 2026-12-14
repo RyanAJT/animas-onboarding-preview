@@ -72,7 +72,7 @@ Preview-only bits to **remove** in production:
 |---|---|
 | signup, verify | `scene-vault` (Sui Yu at the vault, 4K upscale with the jaw fixed, web 1440p) |
 | unlocked | `scene-key` |
-| ready, newwallet, deposit, wallet | `scene-wallet` (glowing Animas wallet loop) |
+| ready, newwallet, deposit, wallet | `scene-wallet-hd` (Animas 2.0 teal holographic wallet, 1440p loop) |
 | funds | `scene-charts` (portrait, HD) |
 | approve, live | `scene-orb` (portrait, HD) |
 | error | `scene-support` |

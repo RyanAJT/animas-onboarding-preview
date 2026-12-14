@@ -475,7 +475,7 @@ const ADDR = /^0x[0-9a-fA-F]{40}$/;
 let address = sessionStorage.getItem('animas_addr') || '';
 
 // Sui Yu scene per screen (UI only). Two <video>s crossfade; only the visible one plays.
-const SCENE = { signup: 'vault', verify: 'vault', unlocked: 'key', ready: 'wallet', newwallet: 'wallet', deposit: 'wallet', wallet: 'wallet', funds: 'charts', approve: 'orb', live: 'orb', error: 'support' };
+const SCENE = { signup: 'vault', verify: 'vault', unlocked: 'key', ready: 'wallet-hd', newwallet: 'wallet-hd', deposit: 'wallet-hd', wallet: 'wallet-hd', funds: 'charts', approve: 'orb', live: 'orb', error: 'support' };
 const TALL = ['charts', 'orb'], SIDE = ['key'];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sceneNow = '';
@@ -487,7 +487,7 @@ function setScene(name) {
   sceneNow = key;
   const [a, b] = $('scene').querySelectorAll('video');
   const next = a.classList.contains('on') ? b : a, prev = next === a ? b : a;
-  next.className = TALL.includes(key) ? 'tall' : SIDE.includes(key) ? 'side' : key === 'wallet' ? 'wal' : '';
+  next.className = TALL.includes(key) ? 'tall' : SIDE.includes(key) ? 'side' : key === 'wallet-hd' ? 'wal' : '';
   next.poster = `assets/scene-${key}.jpg`;
   next.src = `assets/scene-${key}.mp4`;
   next.preload = 'auto';

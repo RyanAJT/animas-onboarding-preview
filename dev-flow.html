@@ -498,7 +498,7 @@ body:not(.notes) .devnote{display:none}
 const $ = (id) => document.getElementById(id);
 const P = new URLSearchParams(location.search);
 const BAL = parseFloat(P.get('bal') || '120');                       // preview balance (?bal=25 / ?bal=3)
-const SCENE = { signup: 'vault', verify: 'vault', dashboard: 'key', exchange: 'key', hl1: 'wallet', hl2: 'wallet', hl3: 'charts', hl4: 'orb', hl5: 'orb', live: 'orb', error: 'support' };
+const SCENE = { signup: 'vault', verify: 'vault', dashboard: 'key', exchange: 'key', hl1: 'wallet-hd', hl2: 'wallet-hd', hl3: 'charts', hl4: 'orb', hl5: 'orb', live: 'orb', error: 'support' };
 const TALL = ['charts', 'orb'], SIDE = ['key'];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const st = JSON.parse(sessionStorage.getItem('devflow') || '{}');     // progress survives reloads
@@ -511,7 +511,7 @@ function setScene(name) {
   if (key === sceneNow) return; sceneNow = key;
   const [a, b] = $('scene').querySelectorAll('video');
   const next = a.classList.contains('on') ? b : a, prev = next === a ? b : a;
-  next.className = TALL.includes(key) ? 'tall' : SIDE.includes(key) ? 'side' : key === 'wallet' ? 'wal' : '';
+  next.className = TALL.includes(key) ? 'tall' : SIDE.includes(key) ? 'side' : key === 'wallet-hd' ? 'wal' : '';
   next.poster = `assets/scene-${key}.jpg`; next.src = `assets/scene-${key}.mp4`;
   if (!still) next.play().catch(() => {});
   requestAnimationFrame(() => { next.classList.add('on'); prev.classList.remove('on'); });

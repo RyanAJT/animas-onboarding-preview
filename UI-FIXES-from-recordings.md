@@ -48,6 +48,6 @@ The flow is much easier now. These fixes are about **visual priority**: the thin
    - (That's also the backend `register` 500 bug.)
 
 ## Visual assets
-- **Wallet background:** now a floating holographic wallet over a projector pad (`assets/scene-wallet.mp4`).
+- **Wallet background:** now the Animas 2.0 teal floating holographic wallet, sharp 1440p (`assets/scene-wallet-hd.mp4`).
 - **Working mock-up of the fixed Review + Fee steps:** the preview's Go live screen (`#approve`) shows exactly the layout described in Mainnet points 4–6.
 - **"Need help? Chat with Sui Yu":** fine as is. Keep it on every step.

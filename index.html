@@ -142,6 +142,24 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
 .note{border-radius:14px;padding:12px 14px;font-size:13.5px;background:rgba(245,177,76,.08);border:1px solid rgba(245,177,76,.35);color:#F7E3BE}
 .note b{color:var(--amber)}
 .usdc{display:inline-block;padding:1px 8px;border-radius:99px;background:rgba(222,236,27,.14);border:1px solid rgba(222,236,27,.55);color:var(--lime);font:700 .92em var(--mono);letter-spacing:.04em;box-shadow:0 0 12px rgba(222,236,27,.18)}
+.ded{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,176,32,.1);border:1.5px solid rgba(255,176,32,.6);font-size:14px;line-height:1.45;color:var(--text)}
+.ded i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#FFB020;color:#1A1004;font-weight:900}
+.ded b{color:#FFC861}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span{padding:5px 12px;border-radius:99px;border:1px solid rgba(222,236,27,.5);background:rgba(222,236,27,.08);color:var(--lime);font:600 12px var(--mono);letter-spacing:.03em}
+.terms{border:1px solid var(--line2);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--mute)}
+.terms summary{cursor:pointer;color:var(--text);font-weight:600;padding:4px 0}
+.terms p{margin:10px 0 0;line-height:1.5}.terms b{color:var(--text)}
+.steps2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps2 li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid rgba(222,236,27,.55);background:rgba(222,236,27,.06)}
+.steps2 li.wait{border-color:var(--line2);background:transparent;opacity:.6}
+.steps2 li.done{border-color:var(--gain);background:rgba(34,210,122,.08)}
+.steps2 .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--mono);border:1px solid currentColor;color:var(--lime)}
+.steps2 li.done .n{background:var(--gain);color:#06140C;border-color:var(--gain)}
+.steps2 li div{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.steps2 small{color:var(--mute);font-size:12.5px}
+.steps2 .btn{flex:none;width:auto;min-height:44px;padding:0 16px;font-size:12px}
+@media (max-width:429px){.steps2 li{flex-wrap:wrap}.steps2 .btn{width:100%}}
 .warnpill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:rgba(255,77,94,.14);border:1px solid rgba(255,77,94,.6);color:#FF8A96;font-weight:700;font-size:.95em;box-shadow:0 0 12px rgba(255,77,94,.18)}
 .lede a,.note a:not(.btn),p.small a,a.small{display:inline-block;padding:10px 2px;margin:-10px -2px}
 .list{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
@@ -391,9 +409,22 @@ a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;backgro
         <div class="no"><i>✕</i><b>Animas can NEVER</b><strong>Withdraw your funds</strong><span>You can withdraw anytime.</span></div>
       </div>
       <p class="small promise">Animas can place trades, but never withdraw. Your funds stay in your account, and you can withdraw anytime.</p>
-      <p class="note"><b>Seeing a high-risk warning?</b> That’s normal for a new API wallet. Check the request says animas.azmth.ai.</p>
+      <div class="ded"><i>!</i><div><b>Use a separate, dedicated Hyperliquid account.</b> Your own trades on the same account can clash with Animas.</div></div>
+      <div class="pills"><span>0.10% builder fee</span><span>New trades pause at 72% drawdown</span><span>Change risk anytime</span></div>
+      <details class="terms"><summary>Read the full terms</summary>
+        <p><b>Past performance.</b> Results from earlier strategies and backtests don’t predict future results.</p>
+        <p><b>Drawdown limits.</b> New entries pause at 72% drawdown; existing stops stay active and actual losses can exceed this level. Risk is reduced at 60%. A 9% loss on closed trades in a day pauses new entries until 00:00 UTC.</p>
+        <p><b>What connecting grants.</b> Animas can open and close positions, including leveraged positions that may be liquidated. It can’t deposit or withdraw.</p>
+        <p><b>Your own trading.</b> If you trade on the same account, positions can interfere. You can close or adjust any position yourself.</p>
+        <p><b>Alerts-only option.</b> Prefer to trade yourself? Join Telegram for alerts only. No account access needed.</p>
+      </details>
       <label class="check"><input type="checkbox" id="risk"> I understand trading can lose some or all of my money.</label>
-      <button class="btn" id="approveBtn" disabled>Approve in your wallet <span class="arr">↗</span></button>
+      <p class="note"><b>Seeing a high-risk warning?</b> That’s normal for a new API wallet. Check the request says animas.azmth.ai.</p>
+      <ol class="steps2">
+        <li id="st1"><span class="n">1</span><div><b>Approve Animas’ trading wallet</b><small>Lets Animas place trades. It can’t withdraw.</small></div><button class="btn" id="ap1" disabled>Approve in wallet</button></li>
+        <li id="st2" class="wait"><span class="n">2</span><div><b>Approve the 0.10% builder fee</b><small>Charged only on filled trades.</small></div><button class="btn ghost" id="ap2" disabled>Locked</button></li>
+      </ol>
+      <button class="btn" id="approveBtn" hidden>Go live <span class="arr">↗</span></button>
       <a class="small" href="#error" style="text-align:center;color:var(--dim)">Preview: what users see if activation fails</a>
     </section>
 
@@ -627,8 +658,13 @@ document.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => {
 // Setup guides: Next stays locked until they tick that they did it.
 document.querySelectorAll('.gate').forEach((g) => (g.onchange = () => g.closest('section').querySelector('a.btn[href^="#"]').setAttribute('aria-disabled', !g.checked)));
 
-$('risk').onchange = () => ($('approveBtn').disabled = !$('risk').checked);
-$('approveBtn').onclick = () => (location.hash = 'live'); // ponytail: preview doesn't sign; the real app sends ApproveAgent + ApproveBuilderFee here
+// One lime action at a time: risk tick -> approve trading wallet -> approve fee -> Go live.
+// ponytail: preview doesn't sign; the real app sends ApproveAgent (ap1) and ApproveBuilderFee (ap2) here.
+const done = (li, b) => { li.className = 'done'; b.disabled = true; b.className = 'btn ghost'; b.textContent = '✓ Approved'; };
+$('risk').onchange = () => ($('ap1').disabled = !$('risk').checked || $('st1').className === 'done');
+$('ap1').onclick = () => { done($('st1'), $('ap1')); $('st2').className = ''; const b = $('ap2'); b.className = 'btn'; b.disabled = false; b.textContent = 'Approve in wallet'; };
+$('ap2').onclick = () => { done($('st2'), $('ap2')); $('approveBtn').hidden = false; $('approveBtn').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('approveBtn').onclick = () => (location.hash = 'live');
 
 // Live screen: cycle the pair being scanned
 setInterval(() => { const p = ['BTC', 'ETH', 'SOL', 'HYPE']; const e = $('pair'); if (e) e.textContent = p[(p.indexOf(e.textContent) + 1) % p.length]; }, 1600);

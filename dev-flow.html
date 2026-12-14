@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07050C">
+<title>Dev flow · Animas · Get set up</title>
+<meta name="claude:search" content="Animas 2.0 sign-up and setup flow for an automated trading app on Hyperliquid, guided by Sui Yu. Four steps (account, wallet, funds, go live) with an animated progress bar, glass card over full-bleed Sui Yu scene videos (vault door, glowing key, trading desk, charts, orb), lime on deep purple.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Animas 2.0 tokens (same as homepage + dashboard) */
+:root{--ink:#07050C;--plum:#3B0A5C;--panel:#110A1B;--lime:#DEEC1B;--gain:#22D27A;--down:#FF4D5E;--amber:#F5B14C;
+--text:#F5F4FA;--mute:#B6AEC8;--dim:#6F6585;--line:rgba(182,174,200,.14);--line2:rgba(182,174,200,.26);
+--disp:"Work Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--serif:"Instrument Serif",Georgia,serif;
+--ease:cubic-bezier(.22,1,.36,1);--pad:clamp(16px,4.5vw,22px);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--mute);font:15px/1.55 var(--disp);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--lime)}
+p{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+
+/* ---------- scene: full-bleed Sui Yu video, crossfades per step */
+.scene{position:fixed;left:0;right:0;top:var(--th,0px);height:clamp(200px,36vh,300px);z-index:0;overflow:hidden;background:var(--ink)}
+.scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .9s var(--ease),transform 1.6s var(--ease)}
+.scene video.on{opacity:1;transform:none}
+.scene video.tall{object-position:50% 30%}
+.scene video.wal{object-position:100% 50%}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,5,12,.55) 0,transparent 30%,transparent 55%,var(--ink) 100%);pointer-events:none}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 40% at 50% 100%,rgba(59,10,92,.6),transparent 70%)}
+
+/* ---------- top bar: logo + progress (always visible) */
+.top{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) var(--pad) 12px;background:linear-gradient(180deg,rgba(7,5,12,.92),rgba(7,5,12,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand img{height:16px;width:auto;display:block}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(7,5,12,.5);font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.6s ease-in-out infinite;flex:none}
+@keyframes pulse{50%{opacity:.35}}
+
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;padding-bottom:16px}
+.seg{position:relative;height:5px;border-radius:5px;background:rgba(255,255,255,.08)}
+.seg i{position:absolute;inset:0 auto 0 0;width:0;border-radius:5px;background:var(--lime);box-shadow:0 0 12px rgba(222,236,27,.6);transition:width .8s var(--ease)}
+.seg.done i{width:100%}
+.seg.now i{width:55%;background:linear-gradient(90deg,var(--lime),#F3FA8A,var(--lime));background-size:200% 100%;animation:flow 1.6s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+.seg::after{content:attr(data-l);position:absolute;left:0;top:10px;font:500 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap;transition:color .4s}
+.seg.done::after{content:"✓ " attr(data-l);color:var(--mute)}
+.seg.now::after{color:var(--lime)}
+.steplabels{display:none}
+
+/* ---------- page */
+.shell{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 var(--pad) calc(28px + env(safe-area-inset-bottom))}
+.spacer{height:clamp(110px,calc(36vh - 92px),210px)}
+.col{max-width:500px;margin:0 auto}
+
+/* Sui Yu says (bubble) */
+.guide{display:flex;gap:10px;align-items:flex-end;margin:0 0 12px}
+.guide img{width:42px;height:42px;border-radius:50%;border:2px solid var(--lime);box-shadow:0 0 16px rgba(222,236,27,.45);flex:none;object-fit:cover;background:var(--plum)}
+.bubble{position:relative;background:rgba(20,11,32,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(222,236,27,.35);border-radius:16px 16px 16px 4px;padding:9px 13px;font:italic 18px/1.25 var(--serif);color:var(--text)}
+.bubble small{display:block;font:600 9.5px var(--mono);letter-spacing:.14em;color:var(--lime);font-style:normal;margin-bottom:2px}
+#say{display:inline-block;animation:say .5s var(--ease) both}
+@keyframes say{from{opacity:0;transform:translateY(6px)}}
+
+/* card */
+.card{position:relative;border:1px solid var(--line2);border-radius:24px;padding:22px var(--pad) 24px;background:linear-gradient(180deg,rgba(26,14,40,.86),rgba(12,7,20,.92));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 40px 90px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06)}
+.card::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--lime),transparent);opacity:.8}
+section{display:flex;flex-direction:column;gap:14px;animation:enter .55s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(16px);filter:blur(4px)}}
+section>*{animation:rise .6s var(--ease) both}
+section>*:nth-child(2){animation-delay:.04s}section>*:nth-child(3){animation-delay:.08s}section>*:nth-child(4){animation-delay:.12s}section>*:nth-child(5){animation-delay:.16s}section>*:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* type */
+.h{margin:0;line-height:.95}
+.h .e{display:block;font:italic 30px/1 var(--serif);color:var(--text);letter-spacing:-.01em}
+.h .k{display:block;font:900 clamp(34px,10.5vw,46px)/.95 var(--disp);color:var(--lime);letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 0 28px rgba(222,236,27,.3)}
+.h .k img{height:.82em;width:auto;vertical-align:-.06em}
+.lede{color:var(--mute)}
+.label{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--lime)}
+.ok{color:var(--gain)}.warn{color:var(--amber)}.bad{color:#FF8A96}.ink{color:var(--text)}
+.small{font-size:13.5px}
+.hl{height:1.05em;width:auto;vertical-align:-.2em}
+
+/* inputs */
+.field{display:flex;flex-direction:column;gap:7px}
+input[type=text],input[type=email]{width:100%;font:500 16px var(--disp);color:var(--text);background:rgba(7,5,12,.65);border:1px solid var(--line2);border-radius:14px;padding:15px 16px;outline:none;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:var(--dim)}
+input:focus{border-color:rgba(222,236,27,.75);box-shadow:0 0 0 4px rgba(222,236,27,.12)}
+input.good{border-color:var(--gain);box-shadow:0 0 0 4px rgba(34,210,122,.12)}
+#code:not(:placeholder-shown),#otp:not(:placeholder-shown){font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase}
+#otp{font-size:22px;text-align:center;letter-spacing:.35em}
+
+/* buttons (homepage pill style) */
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:14px 20px;font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background:var(--lime);color:#0B0712;box-shadow:0 12px 34px -10px rgba(222,236,27,.55);transition:transform .15s,box-shadow .25s,background-color .25s,opacity .25s;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.btn:not(.ghost)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{40%,100%{transform:translateX(100%)}}
+.btn:hover{background:#EEF86A;box-shadow:0 0 0 6px rgba(222,236,27,.15)}
+.btn:active{transform:scale(.98)}
+.btn .arr{width:26px;height:26px;border-radius:50%;background:#0B0712;color:var(--lime);display:grid;place-items:center;font-size:12px;flex:none}
+.btn.ghost{background:rgba(7,5,12,.4);border:1px solid var(--line2);color:var(--text);box-shadow:none}
+.btn.ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn[disabled]{opacity:.32;cursor:not-allowed;transform:none;box-shadow:none}
+.btn[disabled]::after{display:none}
+a.btn[aria-disabled=true]{opacity:.32;pointer-events:none;box-shadow:none}
+a.btn[aria-disabled=true]::after{display:none}
+a.btn[aria-disabled=true] .arr{font-size:0}
+a.btn[aria-disabled=true] .arr::before{content:"";width:11px;height:11px;background:var(--lime);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center/contain no-repeat}
+.btn .hl{height:15px}
+.btn:not(.ghost) .hl{filter:brightness(0)}
+
+/* option tiles (wallet list + yes/no) */
+.opt{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;text-align:left;text-decoration:none;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;color:var(--text);font:600 15px var(--disp);cursor:pointer;transition:border-color .2s,background .2s,transform .15s;-webkit-tap-highlight-color:transparent}
+.opt:hover{border-color:rgba(222,236,27,.6);background:rgba(222,236,27,.05)}
+.opt:active{transform:scale(.98)}
+.opt .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(222,236,27,.1);border:1px solid rgba(222,236,27,.3);color:var(--lime);font-size:18px}
+.opt span.t{display:block}.opt span.s{display:block;font:400 12.5px var(--disp);color:var(--mute)}
+.opt.hot{border-color:var(--lime);box-shadow:0 0 0 4px rgba(222,236,27,.08)}
+.grow{flex:1;min-width:0}
+
+/* the two questions: Yes and No are the same size and weight */
+.q{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);animation:rise .45s var(--ease) both}
+.qt{display:flex;gap:10px;align-items:center;font:700 16px/1.3 var(--disp)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn .opt{flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:92px;padding:14px 8px;font-size:15px;line-height:1.2}
+.yn .opt::before{content:"";width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--mono);border:1px solid var(--line2);background:rgba(7,5,12,.5)}
+.yn .opt[data-a=yes]::before{content:"✓"}
+.yn .opt[data-a=no]::before{content:"?"}
+.yn .opt[data-a=mm]::before{content:"🦊"}
+.yn .opt[data-a=other]::before{content:"◎"}
+.yn3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:429px){.yn3{grid-template-columns:1fr}.yn3 .opt{flex-direction:row;justify-content:flex-start;text-align:left;min-height:70px;padding:12px 16px;gap:14px}.yn3 .opt::before{flex:none}}
+.yn .opt small{display:block;font:500 11px/1.3 var(--mono);color:var(--dim);margin-top:2px;letter-spacing:.02em}
+.yn .opt.sel small{color:inherit;opacity:.8}
+.yn .opt.sel{border-color:var(--lime);background:rgba(222,236,27,.12);color:var(--lime);box-shadow:0 0 0 4px rgba(222,236,27,.1)}
+.yn .opt.sel::before{background:var(--lime);color:#0B0712;border-color:var(--lime)}
+
+/* notes, lists, numbers */
+.note{border-radius:14px;padding:12px 14px;font-size:13.5px;background:rgba(245,177,76,.08);border:1px solid rgba(245,177,76,.35);color:#F7E3BE}
+.note b{color:var(--amber)}
+.usdc{display:inline-block;padding:1px 8px;border-radius:99px;background:rgba(222,236,27,.14);border:1px solid rgba(222,236,27,.55);color:var(--lime);font:700 .92em var(--mono);letter-spacing:.04em;box-shadow:0 0 12px rgba(222,236,27,.18)}
+.ded{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,176,32,.1);border:1.5px solid rgba(255,176,32,.6);font-size:14px;line-height:1.45;color:var(--text)}
+.ded i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#FFB020;color:#1A1004;font-weight:900}
+.ded b{color:#FFC861}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span{padding:5px 12px;border-radius:99px;border:1px solid rgba(222,236,27,.5);background:rgba(222,236,27,.08);color:var(--lime);font:600 12px var(--mono);letter-spacing:.03em}
+.terms{border:1px solid var(--line2);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--mute)}
+.terms summary{cursor:pointer;color:var(--text);font-weight:600;padding:4px 0}
+.terms p{margin:10px 0 0;line-height:1.5}.terms b{color:var(--text)}
+.steps2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps2 li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid rgba(222,236,27,.55);background:rgba(222,236,27,.06)}
+.steps2 li.wait{border-color:var(--line2);background:transparent;opacity:.6}
+.steps2 li.done{border-color:var(--gain);background:rgba(34,210,122,.08)}
+.steps2 .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--mono);border:1px solid currentColor;color:var(--lime)}
+.steps2 li.done .n{background:var(--gain);color:#06140C;border-color:var(--gain)}
+.steps2 li div{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.steps2 small{color:var(--mute);font-size:12.5px}
+.steps2 .btn{flex:none;width:auto;min-height:44px;padding:0 16px;font-size:12px}
+@media (max-width:429px){.steps2 li{flex-wrap:wrap}.steps2 .btn{width:100%}}
+.warnpill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:rgba(255,77,94,.14);border:1px solid rgba(255,77,94,.6);color:#FF8A96;font-weight:700;font-size:.95em;box-shadow:0 0 12px rgba(255,77,94,.18)}
+.lede a,.note a:not(.btn),p.small a,a.small{display:inline-block;padding:10px 2px;margin:-10px -2px}
+.list{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.li{display:flex;gap:12px;align-items:flex-start}
+.li p{padding-top:2px}
+.num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11.5px var(--mono);background:rgba(222,236,27,.12);color:var(--lime);border:1px solid rgba(222,236,27,.45)}
+.num.done{background:var(--gain);color:#06140C;border-color:var(--gain);box-shadow:0 0 14px rgba(34,210,122,.45)}
+.num.off{background:transparent;color:var(--dim);border-color:var(--line2)}
+
+/* tick boxes that unlock the Next buttons */
+.check{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--text);cursor:pointer;padding:14px;border-radius:16px;border:1px dashed rgba(222,236,27,.45);background:rgba(222,236,27,.04);transition:border-color .2s,background .2s}
+.check:has(input:checked){border-style:solid;border-color:var(--gain);background:rgba(34,210,122,.08)}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--lime);background:rgba(7,5,12,.6);display:grid;place-items:center;margin:0;cursor:pointer;transition:background .2s,border-color .2s}
+.check input:checked{background:var(--gain);border-color:var(--gain);animation:tick .35s var(--ease)}
+.check input:checked::after{content:"✓";color:#06140C;font-weight:900;font-size:14px}
+@keyframes tick{50%{transform:scale(1.25)}}
+
+/* free access unlocked */
+.burst{position:relative;width:118px;height:118px;margin:4px auto 0}
+.burst .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--lime);box-shadow:0 0 34px rgba(222,236,27,.55),inset 0 0 30px rgba(222,236,27,.25);animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.burst .ring2{position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(222,236,27,.45);animation:spin 14s linear infinite}
+.burst .k{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:var(--lime);text-shadow:0 0 22px var(--lime);animation:pop .7s .15s cubic-bezier(.2,1.4,.4,1) both}
+.spark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);animation:fly 1s ease-out both}
+.spark:nth-child(3n){background:#fff;box-shadow:0 0 8px #fff}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fly{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(var(--x),var(--y));opacity:0}}
+
+/* balance */
+.balance{padding:18px;border-radius:18px;background:rgba(7,5,12,.6);border:1px solid var(--line2)}
+.big{font:900 clamp(44px,14vw,58px)/1 var(--disp);color:var(--text);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big small{font:500 12px var(--mono);letter-spacing:.12em;color:var(--mute);margin-left:6px}
+.meter{position:relative;height:12px;border-radius:8px;background:rgba(255,255,255,.07);margin:16px 0 8px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;transition:width 1.2s var(--ease),background .3s}
+.meter s{position:absolute;left:10%;top:0;bottom:0;width:2px;background:var(--text);opacity:.6}
+.scan{display:flex;align-items:center;gap:10px}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(222,236,27,.25);border-top-color:var(--lime);animation:spin .8s linear infinite;flex:none}
+#balMsg.ok{font-weight:700;font-size:15px}
+
+/* approve */
+.perm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.perm div{position:relative;border-radius:18px;padding:18px 16px 16px;color:var(--text);display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.perm .yes{background:linear-gradient(160deg,rgba(34,210,122,.2),rgba(34,210,122,.05));border:1.5px solid var(--gain);box-shadow:0 0 28px rgba(34,210,122,.18),inset 0 0 0 1px rgba(34,210,122,.12)}
+.perm .no{background:linear-gradient(160deg,rgba(255,77,94,.2),rgba(255,77,94,.05));border:1.5px solid var(--down);box-shadow:0 0 28px rgba(255,77,94,.18),inset 0 0 0 1px rgba(255,77,94,.12)}
+.perm i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 19px var(--sans,inherit);margin-bottom:6px}
+.perm .yes i{background:var(--gain);color:#06140C;box-shadow:0 0 18px rgba(34,210,122,.6)}
+.perm .no i{background:var(--down);color:#1A0508;box-shadow:0 0 18px rgba(255,77,94,.6)}
+.perm b{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.perm .yes b{color:var(--gain)}.perm .no b{color:#FF8A96}
+.perm strong{font-size:18px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.perm span{font-size:13px;color:var(--mute)}
+@media (max-width:359px){.perm strong{font-size:16px}.perm div{padding:14px 12px}}
+.promise{font-weight:700;font-size:15px;line-height:1.45;color:var(--text);padding:14px 16px;border-radius:14px;border:1px solid rgba(222,236,27,.45);background:rgba(222,236,27,.07);box-shadow:0 0 24px rgba(222,236,27,.08)}
+
+/* live */
+.livebadge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:8px 14px;border-radius:99px;background:rgba(34,210,122,.12);border:1px solid rgba(34,210,122,.45);color:var(--gain);font:600 11px var(--mono);letter-spacing:.16em}
+.livebadge .dot{background:var(--gain);box-shadow:0 0 10px var(--gain)}
+.watch{display:flex;align-items:center;gap:18px;padding:16px;border-radius:18px;background:rgba(7,5,12,.6);border:1px solid var(--line2)}
+.radar{position:relative;flex:none;width:96px;height:96px;border-radius:50%;border:1px solid rgba(222,236,27,.35);background:repeating-radial-gradient(circle,transparent 0 15px,rgba(222,236,27,.14) 15px 16px);box-shadow:0 0 30px rgba(222,236,27,.15) inset}
+.radar span{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(222,236,27,.55),transparent 70deg);animation:spin 2.6s linear infinite}
+.radar b{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);top:30%;left:62%;animation:ping 2.6s ease-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ping{0%,60%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.4)}100%{opacity:0}}
+.watch ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.watch li{display:flex;align-items:center;gap:10px;color:var(--mute)}
+.watch li::before{content:"✓";width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 11px var(--mono);background:rgba(34,210,122,.15);color:var(--gain);border:1px solid rgba(34,210,122,.5)}
+.watch li.on{color:var(--text);font-weight:600}
+.watch li.on::before{content:"";background:var(--lime);border-color:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 1.4s ease-in-out infinite}
+.watch em{font-style:normal;color:var(--lime);font-family:var(--mono)}
+@keyframes pulse{50%{opacity:.35}}
+@media (max-width:359px){.watch{gap:12px;padding:12px}.radar{width:72px;height:72px}.watch ul{font-size:13px}}
+.chart{height:110px;border-radius:16px;background:rgba(7,5,12,.6);border:1px solid var(--line2);position:relative;overflow:hidden}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;background:var(--lime);animation:fall 2.6s cubic-bezier(.3,.6,.4,1) both}
+.confetti i:nth-child(3n){background:#fff}.confetti i:nth-child(4n){background:var(--gain)}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+
+.help{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:rgba(41,169,235,.06);color:var(--mute);font-size:13.5px;text-decoration:none;transition:border-color .2s,background .2s}
+.card:has(section[data-screen=live]:not([hidden])) .help{display:none}
+.help:hover{border-color:#29A9EB;background:rgba(41,169,235,.12)}
+.help b{display:inline-flex;align-items:center;gap:8px;color:var(--text);font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.btn.tg{display:inline-flex;gap:10px}
+.btn.tg svg{flex:none}
+.foot{margin-top:16px;text-align:center;font:500 10px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.foot .pv{color:var(--lime)}
+
+/* ---------- desktop: full-bleed scene, card on the left (like the vault sign-in) */
+@media (min-width:960px){
+  .scene{height:calc(100% - var(--th,0px))}
+  .scene:after{background:linear-gradient(90deg,var(--ink) 0,rgba(7,5,12,.82) 28%,rgba(7,5,12,.15) 55%,transparent 75%),linear-gradient(0deg,rgba(7,5,12,.55),transparent 30%)}
+  .scene video{object-position:100% 0%}
+  .scene video.side{left:auto;width:64%;object-position:40% 50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%);mask-image:linear-gradient(90deg,transparent,#000 25%)}
+  .scene video.tall{left:auto;width:52%;object-position:50% 30%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+  .glow{background:radial-gradient(50% 60% at 20% 60%,rgba(59,10,92,.55),transparent 70%)}
+  .top{background:linear-gradient(180deg,rgba(7,5,12,.85),rgba(7,5,12,.35));border-bottom-color:transparent}
+  .brand img{height:20px}
+  .stepper{max-width:500px;margin-top:14px}
+  .shell{padding:0 clamp(24px,6vw,96px) 40px}
+  .spacer{height:28px}
+  .col{margin:0}
+  .card{padding:28px 30px 30px}
+  .h .e{font-size:38px}.h .k{font-size:54px}
+  .guide{position:fixed;right:clamp(24px,4vw,64px);bottom:clamp(24px,6vh,64px);z-index:5;margin:0;max-width:360px;animation:rise .8s var(--ease) both}
+  .bubble{font-size:21px}
+}
+@media (max-width:359px){input::placeholder{font-size:14px}.btn{font-size:12px;letter-spacing:.03em;padding-left:14px;padding-right:14px}.yn .opt{font-size:14px;min-height:86px}.h .e{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line2)}
+.tabs button{all:unset;cursor:pointer;text-align:center;padding:10px;border-radius:99px;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tabs button.on{background:var(--lime);color:#0B0A06}
+.sub{display:flex;align-items:center;gap:6px;margin:-4px 0 2px}
+.sub i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08)}
+.sub i.done{background:var(--gain)}.sub i.now{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.subl{display:flex;justify-content:space-between;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.subl b{color:var(--lime);font-weight:600}
+body.modal .stepper{display:none}
+.ex{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03);text-decoration:none;color:var(--text);cursor:pointer}
+.ex.main{border:1.5px solid var(--lime);background:rgba(222,236,27,.07);box-shadow:0 0 24px rgba(222,236,27,.12)}
+.ex img{height:22px;width:auto;flex:none}
+.ex div{flex:1;display:flex;flex-direction:column;gap:2px}.ex small{color:var(--mute);font-size:12.5px}
+.ex .tag{font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--lime);color:#0B0A06}
+.ex .tag.sub2{background:transparent;color:var(--dim);border:1px solid var(--line2)}
+.ex.small2{padding:12px 16px;opacity:.85}
+.act{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;border:1.5px solid rgba(222,236,27,.55);background:rgba(222,236,27,.06)}
+.act.done{border-color:var(--gain);background:rgba(34,210,122,.08)}
+.act h3{margin:0;font-size:16px}.act p{margin:0;color:var(--mute);font-size:13.5px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(34,210,122,.12);border:1px solid rgba(34,210,122,.5);color:var(--gain);font:600 12.5px var(--mono)}
+.err{display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(255,77,94,.1);border:1.5px solid rgba(255,77,94,.6);font-size:14px;line-height:1.45}
+.err i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--down);color:#1A0508;font-weight:900}
+.navrow{display:flex;justify-content:space-between;align-items:center}
+.navrow a{color:var(--mute);font-size:13.5px;text-decoration:none}
+.navrow a:hover{color:var(--text)}
+.devnote{border:1px dashed rgba(151,252,228,.5);background:rgba(151,252,228,.06);color:#BFF8EC;border-radius:12px;padding:10px 14px;font:500 12px/1.5 var(--mono)}
+.devnote b{color:#97FCE4}
+body:not(.notes) .devnote{display:none}
+.notetoggle{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:99px;border:1px solid rgba(151,252,228,.5);background:rgba(7,17,20,.85);color:#97FCE4;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true"><video muted loop playsinline preload="none"></video><video muted loop playsinline preload="none"></video></div>
+<div class="glow" aria-hidden="true"></div>
+
+<div class="top">
+  <div class="topin">
+    <div class="brand">
+      <a href="#signup" aria-label="Animas"><img src="assets/animas-logo.svg" alt="Animas"></a>
+      <button class="notetoggle" id="nt">Show dev notes</button>
+    </div>
+    <div class="stepper" id="progress" aria-hidden="true"><div class="seg" data-l="Account"><i></i></div><div class="seg" data-l="Wallet"><i></i></div><div class="seg" data-l="Funds"><i></i></div><div class="seg" data-l="Go live"><i></i></div></div>
+    <div class="steplabels"><span id="stepLabel"></span><span id="stepName"></span></div>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="spacer"></div>
+  <div class="col">
+  <div class="guide"><img src="assets/suiyu-chibi.webp" alt="Sui Yu"><p class="bubble"><small>SUI YU</small><span id="say"></span></p></div>
+  <div class="card">
+    <main>
+
+    <section data-screen="signup" data-n="1" data-say="Hi! I’m Sui Yu. Let’s set up your account." hidden>
+      <div class="tabs"><button class="on" id="tReg">Register</button><button id="tIn">Sign in</button></div>
+      <h1 class="h"><span class="e">Create your</span><span class="k">account</span></h1>
+      <div class="field"><label class="label" for="email">Email address</label><input id="email" type="email" placeholder="you@email.com" autocomplete="email"></div>
+      <div class="field" id="codeField"><label class="label" for="code">Early access code (optional)</label><input id="code" type="text" placeholder="Telegram, CMC or partner code" autocomplete="off">
+        <a class="small" href="https://t.me/projektanimas_bot?text=/getcode" target="_blank" rel="noopener" style="color:var(--lime)">No code? Get one free on Telegram ↗</a></div>
+      <label class="check" id="mkt"><input type="checkbox"> Send me product updates and early-access news (optional).</label>
+      <button class="btn" id="signupBtn" disabled>Create account <span class="arr">↗</span></button>
+      <p class="small" style="color:var(--dim)">By continuing you agree to the Terms of Service and Privacy Policy.</p>
+      <a class="small" href="#dashboard" style="text-align:center;color:var(--mute)">Just browsing? See public performance →</a>
+      <p class="devnote"><b>DEV:</b> one lime button. "Public performance" is a quiet text link, not a second button. Register/Sign in are tabs; Sign in hides the code box and the button reads "Email me a sign-in code".</p>
+    </section>
+
+    <section data-screen="verify" data-n="1" data-say="Use the latest code in your inbox." hidden>
+      <h1 class="h"><span class="e">Check your</span><span class="k">email</span></h1>
+      <p class="lede">We sent an 8-digit code to <b id="sentTo">your email</b>. <a href="#signup">Change</a></p>
+      <div class="field"><label class="label" for="otp">Verification code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" style="letter-spacing:.3em;font-size:22px;text-align:center"></div>
+      <button class="btn" id="verifyBtn" disabled>Verify code <span class="arr">↗</span></button>
+      <div class="navrow"><a href="#" id="resend">Resend code</a><span class="small" style="color:var(--dim)">Not there? Check spam.</span></div>
+      <p class="small ok">Preview: any 8 digits work. <a href="#" id="testOtp">Fill a test code</a></p>
+    </section>
+
+    <section data-screen="dashboard" data-n="2" data-say="You’re in! Connect an exchange so I can trade for you." hidden>
+      <div class="burst"><div class="ring2"></div><div class="ring"></div><div class="k">✦</div></div>
+      <h1 class="h" style="text-align:center"><span class="e">Welcome to</span><span class="k">Animas</span></h1>
+      <p class="lede" style="text-align:center">Your account is ready. Connect an exchange to start auto-trading, or look around first.</p>
+      <a class="btn" href="#exchange">Connect exchange <span class="arr">↗</span></a>
+      <a class="small" href="#dashboard" style="text-align:center;color:var(--mute)">Explore Animas Live first →</a>
+      <p class="devnote"><b>DEV:</b> this stands in for your dashboard. The "Connect exchange" button there should be the only lime button on the page while no exchange is connected.</p>
+    </section>
+
+    <section data-screen="exchange" data-n="2" data-say="Hyperliquid is free. Binance and Bybit need a subscription." hidden>
+      <h1 class="h"><span class="e">Connect an</span><span class="k">exchange</span></h1>
+      <a class="ex main" href="#hl1"><div><img src="assets/hyperliquid.png" alt="Hyperliquid" style="height:24px;align-self:flex-start"><small>USDC perpetuals · about 5 minutes · recommended</small></div><span class="tag">Free</span></a>
+      <a class="ex small2" href="#" data-sub><div><b>Binance</b><small>USDT · subscription required</small></div><span class="tag sub2">Subscription</span></a>
+      <a class="ex small2" href="#" data-sub><div><b>Bybit</b><small>USDT · subscription required</small></div><span class="tag sub2">Subscription</span></a>
+      <p class="note" id="subNote" hidden><b>Binance and Bybit need a subscription.</b> Chat with us below to get set up, or start free with Hyperliquid.</p>
+      <div class="navrow"><a href="#dashboard">← Back</a><a href="#dashboard">Close</a></div>
+      <p class="devnote"><b>DEV:</b> Hyperliquid is the recommended, highlighted tile. The paid options are visibly secondary.</p>
+    </section>
+
+    <section data-screen="hl1" data-n="2" data-say="Two quick questions so I set this up right." hidden>
+      <div class="sub"><i class="now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="subl"><span>Connect Hyperliquid · <b>1 of 5</b></span><span>Prepare</span></div>
+      <h1 class="h"><span class="e">Two quick</span><span class="k">questions</span></h1>
+      <div class="q"><p class="ink qt"><span class="num">1</span><span>Which wallet do you use?</span></p>
+        <div class="yn yn3"><button class="opt" data-q="1" data-a="mm"><span>MetaMask<small>Most people</small></span></button><button class="opt" data-q="1" data-a="other"><span>Another wallet<small>Rabby, Trust, Coinbase…</small></span></button><button class="opt" data-q="1" data-a="no"><span>I’m new<small>No wallet yet</small></span></button></div></div>
+      <div class="note" id="newNote" hidden><b>No wallet yet? Set one up first.</b> Install MetaMask, create a wallet and write your 12 words on paper. Then come back here. <a href="https://metamask.io/download/" target="_blank" rel="noopener">Get MetaMask ↗</a></div>
+      <details class="terms"><summary>Signed up on Hyperliquid with email?</summary><p>That wallet can’t connect to other sites yet. Export it into MetaMask first, or set up a wallet app.</p></details>
+      <div class="q" id="q2" hidden><p class="ink qt"><span class="num">2</span><span>Do you have <span class="usdc">USDC</span> on Hyperliquid?</span></p>
+        <div class="yn"><button class="opt" data-q="2" data-a="yes">Yes, I have funds</button><button class="opt" data-q="2" data-a="no">No / not sure</button></div></div>
+      <div class="note" id="noFunds" hidden><b>Add USDC first.</b> Withdraw <span class="usdc">USDC</span> from your exchange on <b>Arbitrum One</b>, then open Hyperliquid → Connect your wallet → Deposit. <span class="warnpill">✕ Not “Log in with email”</span> <a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Open Hyperliquid ↗</a></div>
+      <div class="ded"><i>!</i><div><b>Use a dedicated Hyperliquid account</b> with no open orders or positions.</div></div>
+      <label class="check"><input type="checkbox" id="ready1"> I’m signed in to the right Hyperliquid account and it has USDC.</label>
+      <button class="btn" id="next1" disabled>Continue <span class="arr">↗</span></button>
+      <div class="navrow"><a href="#exchange">← Back</a><a href="#dashboard">Cancel</a></div>
+      <p class="devnote"><b>DEV:</b> big equal tiles for both questions. Continue stays disabled until: a wallet answer that isn’t “I’m new”, Q2 = Yes, and the tick box. “I’m new” and “No” open inline help instead of a dead end.</p>
+    </section>
+
+    <section data-screen="hl2" data-n="2" data-say="Connect the wallet that owns your Hyperliquid account." hidden>
+      <div class="sub"><i class="done"></i><i class="now"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="subl"><span>Connect Hyperliquid · <b>2 of 5</b></span><span>Address</span></div>
+      <h1 class="h"><span class="e">Connect your</span><span class="k">wallet</span></h1>
+      <p class="lede">Connect the wallet that owns your Hyperliquid account. We only read its public address.</p>
+      <div class="act" id="a2"><h3>Owner wallet</h3><p id="a2p">Your wallet app will ask you to confirm the connection.</p>
+        <button class="btn" id="b2">🦊 Connect MetaMask</button>
+        <a class="small" href="#" id="err2" style="color:var(--dim)">Preview: what users see if they decline</a></div>
+      <div class="err" id="e2" hidden><i>!</i><div><b>Connection declined.</b> Nothing was shared. Tap “Connect” again and approve in your wallet.</div></div>
+      <p class="small" style="color:var(--dim)">Never enter a seed phrase or private key. Animas only reads your public address.</p>
+      <button class="btn" id="next2" hidden>Continue <span class="arr">↗</span></button>
+      <div class="navrow"><a href="#hl1">← Back</a><a href="#dashboard">Cancel</a></div>
+      <p class="devnote"><b>DEV:</b> the wallet action is the lime button. Continue only appears after the wallet is connected (it replaces the action). Errors are a red box with what happened and the next step, never a small grey line.</p>
+    </section>
+
+    <section data-screen="hl3" data-n="3" data-say="Let me check your balance, then approve the trading wallet." hidden>
+      <div class="sub"><i class="done"></i><i class="done"></i><i class="now"></i><i class=""></i><i class=""></i></div><div class="subl"><span>Connect Hyperliquid · <b>3 of 5</b></span><span>API wallet</span></div>
+      <h1 class="h"><span class="e">Check funds &amp;</span><span class="k">approve</span></h1>
+      <div class="balance">
+        <div class="label">Hyperliquid trading equity</div>
+        <div class="big"><span id="bal">0.00</span><small>USDC</small></div>
+        <div class="meter"><i id="meter"></i><s></s></div>
+        <div class="label" style="display:flex;justify-content:space-between"><span>Min 10</span><span>Recommended 100</span></div>
+        <p class="small" id="balMsg" style="margin-top:10px"></p>
+        <p class="small" style="color:var(--dim)" id="who"></p>
+      </div>
+      <div class="note" id="lowNote" hidden><b>Shared balance.</b> You can start, but under 100 USDC some trades may be skipped.</div>
+      <div class="act" id="a3"><h3>Approve Animas’ trading wallet</h3><p>Lets Animas place trades for this account. It can’t withdraw.</p>
+        <button class="btn" id="b3">Create &amp; approve in wallet</button></div>
+      <div class="field"><label class="label" for="lbl">Account name (optional)</label><input id="lbl" type="text" value="My Hyperliquid account"></div>
+      <button class="btn" id="next3" hidden>Continue <span class="arr">↗</span></button>
+      <div class="navrow"><a href="#hl2">← Back</a><a href="#" id="recheck">Check balance again</a></div>
+      <p class="devnote"><b>DEV:</b> balance first, with the 10 / 100 meter. Under 10 the approve button is hidden and the box says how much more is needed. One lime action; Continue replaces it once approved. Preview: add <b>?bal=25</b> or <b>?bal=3</b> to the URL to see other balances.</p>
+    </section>
+
+    <section data-screen="hl4" data-n="4" data-say="Your wallet will show a fee approval. It’s 0.10% on filled trades." hidden>
+      <div class="sub"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i class=""></i></div><div class="subl"><span>Connect Hyperliquid · <b>4 of 5</b></span><span>Fee</span></div>
+      <h1 class="h"><span class="e">Approve the</span><span class="k">builder fee</span></h1>
+      <div class="pills"><span>0.10% per filled trade</span><span>No monthly fee</span></div>
+      <p class="note"><b>Seeing a high-risk warning?</b> That’s normal for a new approval. Check the request says animas.azmth.ai, then confirm.</p>
+      <div class="act" id="a4"><h3>Approve 0.10% builder fee</h3><p>One signature in your wallet. Required before going live.</p>
+        <button class="btn" id="b4">Approve in wallet</button></div>
+      <button class="btn" id="next4" hidden>Continue to review <span class="arr">↗</span></button>
+      <div class="navrow"><a href="#hl3">← Back</a><a href="#dashboard">Cancel</a></div>
+      <p class="devnote"><b>DEV:</b> the approval is the full-width lime button; it was a small outline button next to a lime Continue, which sends people the wrong way. Show the high-risk note <b>before</b> the wallet pops up.</p>
+    </section>
+
+    <section data-screen="hl5" data-n="4" data-say="Last check. Here’s exactly what Animas can and can’t do." hidden>
+      <div class="sub"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i></div><div class="subl"><span>Connect Hyperliquid · <b>5 of 5</b></span><span>Review</span></div>
+      <h1 class="h"><span class="e">Review &amp;</span><span class="k">go live</span></h1>
+      <div class="perm">
+        <div class="yes"><i>✓</i><b>Animas CAN</b><strong>Place and close trades for you</strong></div>
+        <div class="no"><i>✕</i><b>Animas can NEVER</b><strong>Withdraw your funds</strong><span>You can withdraw anytime.</span></div>
+      </div>
+      <p class="small promise">Animas can place trades, but never withdraw. Your funds stay in your account, and you can withdraw anytime.</p>
+      <div class="ded"><i>!</i><div><b>Use a separate, dedicated account.</b> Your own trades on the same account can clash with Animas.</div></div>
+      <div class="pills"><span>0.10% builder fee</span><span>New entries pause at 72% drawdown</span><span>Change risk anytime</span></div>
+      <details class="terms"><summary>Read the full terms</summary>
+        <p><b>Risk.</b> Trades that can’t fit your balance are skipped. Losses can exceed stop levels.</p>
+        <p><b>Past performance.</b> Animas Retail B-LTF is a 14-strategy portfolio. Results from earlier strategies and backtests don’t predict future results.</p>
+        <p><b>Drawdown limits.</b> Alert at 48%, risk reduced at 60%, new entries pause at 72%. A 9% loss on closed trades in a day pauses new entries until 00:00 UTC. Change your risk later in Risk settings.</p>
+        <p><b>What connecting grants.</b> Animas can open and close positions, including leveraged positions that may be liquidated. It can’t deposit or withdraw.</p>
+        <p><b>Your own trading.</b> Trading on the same account can interfere with Animas. You can close or adjust any position yourself.</p>
+        <p><b>Alerts-only option.</b> Prefer to trade yourself? Join Telegram for alerts. No account access needed.</p>
+      </details>
+      <label class="check"><input type="checkbox" class="rv"> I understand trading involves substantial risk, and I may lose some or all of the money in this account.</label>
+      <label class="check"><input type="checkbox" class="rv"> I authorise this API wallet to trade within these limits, including the 0.10% builder fee on fills.</label>
+      <button class="btn" id="goLive" disabled>Go live <span class="arr">↗</span></button>
+      <a class="small" href="#error" style="text-align:center;color:var(--dim)">Preview: what users see if activation fails</a>
+      <div class="navrow"><a href="#hl4">← Back</a><a href="#dashboard">Cancel</a></div>
+      <p class="devnote"><b>DEV:</b> the 3 key points are big cards at the top; the long terms are folded. Two tick boxes are enough to confirm: drop the typed “ACTIVATE LIVE TRADING” if compliance allows. If it must stay, put it here above Go live.</p>
+    </section>
+    <section data-screen="live" data-n="5" data-name="Live" data-say="We’re live! I’ll take it from here." hidden>
+      <span class="livebadge"><span class="dot"></span>AUTOPILOT · LIVE</span>
+      <h1 class="h"><span class="e">You’re all</span><span class="k">set</span></h1>
+      <div class="watch">
+        <div class="radar"><span></span><b></b></div>
+        <ul>
+          <li class="done">Wallet connected</li>
+          <li class="done">Funds checked</li>
+          <li class="on"><span>Scanning <em id="pair">BTC</em> for a setup…</span></li>
+        </ul>
+      </div>
+      <p>Animas is now watching the market for you. Your first trade can take a few hours: it only enters when a setup appears.</p>
+      <p class="small">Pause anytime from the dashboard. Your funds stay in your account.</p>
+      <a class="btn" href="https://animas.azmth.ai/" target="_blank" rel="noopener">Go to dashboard <span class="arr">↗</span></a>
+      <a class="btn ghost tg" href="https://t.me/suiyu_animas?text=hey%20Sui%20Yu%2C%20i%20need%20help%20with%20the%20registration%20%5Bweb%5D" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#29A9EB"/><path d="M5.4 11.8l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg> Chat with us on Telegram</a>
+      <a class="small" href="#signup" style="text-align:center;color:var(--dim)">Start the dev preview again</a>
+    </section>
+    <section data-screen="error" data-n="4" data-name="Go live" data-say="So sorry, that one’s on us. Your progress is saved." hidden>
+      <h1 class="h"><span class="e">Almost there.</span><span class="k">Hold tight</span></h1>
+      <p>Our server hit a problem. This one’s on us, not you.</p>
+      <div class="list">
+        <div class="li"><span class="num done">✓</span><p class="ink">Wallet connected</p></div>
+        <div class="li"><span class="num done">✓</span><p class="ink">USDC ready</p></div>
+        <div class="li"><span class="num done">✓</span><p class="ink">API wallet approved</p></div>
+        <div class="li"><span class="num done">✓</span><p class="ink">Builder fee approved</p></div>
+      </div>
+      <p class="small">No trades were placed and your USDC hasn’t moved. We’ve been alerted and will message you on Telegram when it’s fixed.</p>
+      <a class="btn" href="#live">Try again</a>
+      <a class="btn ghost" href="https://t.me/suiyu_animas?text=hey%20Sui%20Yu%2C%20i%20need%20help%20with%20the%20registration%20%5Bweb%5D" target="_blank" rel="noopener">Message support</a>
+    </section>
+
+    </main>
+    <a class="help" href="https://t.me/suiyu_animas?text=hey%20Sui%20Yu%2C%20i%20need%20help%20with%20the%20registration%20%5Bweb%5D" target="_blank" rel="noopener"><span>Need help?</span><b><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#29A9EB"/><path d="M5.4 11.8l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg> Chat with us</b></a>
+  </div>
+  <p class="foot"><span class="pv">Preview</span> · no real sign-up or trading happens here · Trading involves risk</p>
+  </div>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+const BAL = parseFloat(P.get('bal') || '120');                       // preview balance (?bal=25 / ?bal=3)
+const SCENE = { signup: 'vault', verify: 'vault', dashboard: 'key', exchange: 'key', hl1: 'wallet', hl2: 'wallet', hl3: 'charts', hl4: 'orb', hl5: 'orb', live: 'orb', error: 'support' };
+const TALL = ['charts', 'orb'], SIDE = ['key'];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st = JSON.parse(sessionStorage.getItem('devflow') || '{}');     // progress survives reloads
+const save = () => sessionStorage.setItem('devflow', JSON.stringify(st));
+let sceneNow = '';
+function setTop() { document.documentElement.style.setProperty('--th', document.querySelector('.top').offsetHeight + 'px'); }
+addEventListener('resize', setTop); setTop();
+function setScene(name) {
+  const key = SCENE[name] || 'vault';
+  if (key === sceneNow) return; sceneNow = key;
+  const [a, b] = $('scene').querySelectorAll('video');
+  const next = a.classList.contains('on') ? b : a, prev = next === a ? b : a;
+  next.className = TALL.includes(key) ? 'tall' : SIDE.includes(key) ? 'side' : key === 'wallet' ? 'wal' : '';
+  next.poster = `assets/scene-${key}.jpg`; next.src = `assets/scene-${key}.mp4`;
+  if (!still) next.play().catch(() => {});
+  requestAnimationFrame(() => { next.classList.add('on'); prev.classList.remove('on'); });
+  setTimeout(() => { if (!prev.classList.contains('on')) prev.pause(); }, 900);
+}
+function confetti() {
+  if (still) return;
+  $('confetti').innerHTML = Array.from({ length: 36 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .6}s;transform:rotate(${Math.random() * 360}deg)"></i>`).join('');
+  setTimeout(() => ($('confetti').innerHTML = ''), 3600);
+}
+// Top bar: Account / Wallet / Funds / Go live. Hidden while the Hyperliquid steps run (they have their own 1-of-5 bar).
+function show() {
+  const name = location.hash.slice(1) || sessionStorage.getItem('devflow_screen') || 'signup';
+  const el = document.querySelector(`[data-screen="${name}"]`) || document.querySelector('[data-screen="signup"]');
+  document.querySelectorAll('[data-screen]').forEach((s) => (s.hidden = s !== el));
+  const n = +el.dataset.n, scr = el.dataset.screen;
+  document.querySelectorAll('.seg').forEach((s, i) => { s.className = 'seg' + (i + 1 < n || n > 4 ? ' done' : i + 1 === n ? ' now' : ''); });
+  document.body.classList.toggle('modal', /^hl\d$/.test(scr));
+  $('say').textContent = el.dataset.say;
+  $('say').style.animation = 'none'; $('say').offsetWidth; $('say').style.animation = '';
+  sessionStorage.setItem('devflow_screen', scr);
+  setScene(scr); setTop();
+  if (scr === 'verify') { $('sentTo').textContent = st.email || 'your email'; $('otp').value = ''; $('verifyBtn').disabled = true; }
+  if (scr === 'hl2') paint2();
+  if (scr === 'hl3') balance();
+  if (scr === 'hl4') paint(4);
+  if (scr === 'live') confetti();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', show);
+
+// Dev notes toggle (off by default, so the page reads like the real thing)
+$('nt').onclick = () => { const on = document.body.classList.toggle('notes'); $('nt').textContent = on ? 'Hide dev notes' : 'Show dev notes'; };
+if (P.has('notes')) $('nt').click();
+
+// 1. Register / Sign in
+let mode = 'reg';
+const tab = (m) => { mode = m; $('tReg').className = m === 'reg' ? 'on' : ''; $('tIn').className = m === 'in' ? 'on' : '';
+  $('codeField').hidden = $('mkt').hidden = m === 'in';
+  document.querySelector('[data-screen="signup"] .h').innerHTML = m === 'reg' ? '<span class="e">Create your</span><span class="k">account</span>' : '<span class="e">Welcome</span><span class="k">back</span>';
+  $('signupBtn').innerHTML = (m === 'reg' ? 'Create account' : 'Email me a sign-in code') + ' <span class="arr">↗</span>'; };
+$('tReg').onclick = () => tab('reg'); $('tIn').onclick = () => tab('in');
+$('email').type = 'text';                                            // preview: anything goes
+$('email').oninput = () => ($('signupBtn').disabled = !$('email').value.trim());
+$('signupBtn').onclick = () => { st.email = $('email').value; save(); location.hash = 'verify'; };
+$('otp').oninput = () => { $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 8); $('verifyBtn').disabled = $('otp').value.length !== 8; };
+$('testOtp').onclick = (e) => { e.preventDefault(); $('otp').value = '12345678'; $('otp').oninput(); };
+$('resend').onclick = (e) => { e.preventDefault(); $('resend').textContent = '✓ Code sent again'; };
+$('verifyBtn').onclick = () => (location.hash = 'dashboard');
+document.querySelectorAll('[data-sub]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $('subNote').hidden = false; }));
+
+// HL 1. Prepare: Continue unlocks only with a usable wallet, funds = yes, and the tick
+const ans = {};
+document.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => {
+  ans[b.dataset.q] = b.dataset.a;
+  document.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach((o) => o.classList.toggle('sel', o === b));
+  $('newNote').hidden = ans[1] !== 'no'; $('q2').hidden = !ans[1] || ans[1] === 'no'; $('noFunds').hidden = ans[2] !== 'no';
+  gate1();
+}));
+const gate1 = () => ($('next1').disabled = !(ans[1] && ans[1] !== 'no' && ans[2] === 'yes' && $('ready1').checked));
+$('ready1').onchange = gate1;
+$('next1').onclick = () => { st.wallet = ans[1]; save(); location.hash = 'hl2'; };
+
+// HL 2–4. One action per step; once done it turns green and Continue replaces it.
+const addr = '0x7e57…3f9A';
+function paint(k) {
+  const done = !!st['s' + k];
+  $('a' + k).className = 'act' + (done ? ' done' : '');
+  $('b' + k).hidden = done; $('next' + k).hidden = !done;
+  if (done && !$('a' + k).querySelector('.chip')) $('a' + k).insertAdjacentHTML('beforeend', `<span class="chip">✓ ${k === 3 ? 'Trading wallet approved' : 'Builder fee approved'}</span>`);
+}
+function paint2() {
+  $('b2').innerHTML = st.wallet === 'other' ? 'Connect wallet' : '🦊 Connect MetaMask';
+  const done = !!st.s2;
+  $('a2').className = 'act' + (done ? ' done' : ''); $('b2').hidden = $('err2').hidden = done; $('next2').hidden = !done;
+  $('a2p').innerHTML = done ? `<span class="chip">✓ ${st.wallet === 'other' ? 'Wallet' : 'MetaMask'} connected · ${addr}</span>` : 'Your wallet app will ask you to confirm the connection.';
+  if (done) $('e2').hidden = true;
+}
+const wait = (b, txt, fn) => { b.disabled = true; b.textContent = txt; setTimeout(() => { b.disabled = false; fn(); }, 900); };   // ponytail: stands in for the wallet popup
+$('b2').onclick = () => wait($('b2'), 'Confirm in your wallet…', () => { st.s2 = 1; save(); paint2(); });
+$('err2').onclick = (e) => { e.preventDefault(); $('e2').hidden = false; $('b2').innerHTML = 'Try again'; };
+$('next2').onclick = () => (location.hash = 'hl3');
+$('b3').onclick = () => wait($('b3'), 'Confirm in your wallet…', () => { st.s3 = 1; save(); paint(3); });
+$('next3').onclick = () => (location.hash = 'hl4');
+$('b4').onclick = () => wait($('b4'), 'Confirm in your wallet…', () => { st.s4 = 1; save(); paint(4); });
+$('next4').onclick = () => (location.hash = 'hl5');
+
+// Balance: <10 blocks, 10–99 warns, 100+ good (same rule as the main flow)
+function balance() {
+  $('who').textContent = 'Account ' + addr;
+  const v = BAL, t0 = performance.now(), color = v < 10 ? 'var(--down)' : v < 100 ? '#FFB020' : 'var(--gain)';
+  (function tick(t) { const p = Math.min((t - t0) / 1100, 1); $('bal').textContent = (v * (1 - (1 - p) ** 3)).toFixed(2); if (p < 1) requestAnimationFrame(tick); })(t0);
+  $('meter').style.cssText = `width:${Math.min(v / 100, 1) * 100}%;background:${color};box-shadow:0 0 14px ${color}`;
+  $('balMsg').innerHTML = v < 10 ? `<span class="bad">You need ${(10 - v).toFixed(2)} more USDC to start (minimum 10).</span>` : v < 100 ? '<span style="color:#FFB020">You can start. We recommend 100 USDC.</span>' : '<span class="ok">✓ You’re all set.</span>';
+  $('lowNote').hidden = !(v >= 10 && v < 100);
+  $('a3').hidden = v < 10;
+  paint(3); if (v < 10) $('next3').hidden = true;
+}
+$('recheck').onclick = (e) => { e.preventDefault(); balance(); };
+
+// HL 5. Review
+const rv = [...document.querySelectorAll('.rv')];
+rv.forEach((c) => (c.onchange = () => ($('goLive').disabled = !rv.every((x) => x.checked))));
+$('goLive').onclick = () => { sessionStorage.removeItem('devflow'); location.hash = 'live'; };
+
+// Live radar text (shared markup from the main flow)
+setInterval(() => { const e = $('pair'); if (e) { const p = ['BTC', 'ETH', 'SOL', 'HYPE']; e.textContent = p[(p.indexOf(e.textContent) + 1) % p.length]; } }, 1600);
+show();
+
+</script>
+</body>
+</html>

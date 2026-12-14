@@ -3,6 +3,7 @@
 **Live preview:** https://ryanajt.github.io/animas-onboarding-preview/
 **Test link (no real email, wallet or balance):** https://ryanajt.github.io/animas-onboarding-preview/?test=1
 **Repo:** https://github.com/RyanAJT/animas-onboarding-preview
+**Your current flow, redesigned (start here):** https://ryanajt.github.io/animas-onboarding-preview/dev-flow.html (tap "Show dev notes"). Rules and per-screen spec: `DEV-GUIDELINES.md`.
 
 ## What's in this pack
 | File | What it is |
